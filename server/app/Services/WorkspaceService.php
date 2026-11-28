@@ -4,20 +4,20 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\Workspace;
-use Illuminate\Database\Eloquent\Collection;
+use use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
 class WorkspaceService
 {
     /**
-     * Get all workspaces owned by the authenticated user.
-     */
-    public function index(User $user): Collection
+ * Get all workspaces owned by the authenticated user.
+ */
+    public function index(User $user, int $perPage): LengthAwarePaginator
     {
         return Workspace::with('owner')
             ->where('owner_id', $user->id)
             ->latest()
-            ->get();
+            ->paginate($perPage);
     }
 
     /**
@@ -54,12 +54,10 @@ class WorkspaceService
     public function update(Workspace $workspace, array $data): Workspace
     {
         $workspace->update([
-    'name' => $data['name'],
-    'description' => $data['description'] ?? null,
-    'logo' => $data['logo'] ?? null,
-]);
-
-return $workspace->fresh()->load('owner');
+        'name' => $data['name'],
+        'description' => $data['description'] ?? null,
+        'logo' => $data['logo'] ?? null,
+        ]);
 
         return $workspace->fresh()->load('owner');
     }

@@ -19,18 +19,32 @@ class WorkspaceController extends Controller
     }
 
     /**
-     * Display a listing of the authenticated user's workspaces.
-     */
-    public function index(Request $request): JsonResponse
-    {
-        $workspaces = $this->workspaceService->index($request->user());
+ * Display a listing of the authenticated user's workspaces.
+ */
+public function index(Request $request): JsonResponse
+{
+    $perPage = min(
+        max($request->integer('per_page', 10), 1),
+        100
+    );
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Workspaces retrieved successfully.',
-            'data' => WorkspaceResource::collection($workspaces),
-        ]);
-    }
+    $workspaces = $this->workspaceService->index(
+        $request->user(),
+        $perPage
+    );
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Workspaces retrieved successfully.',
+        'data' => WorkspaceResource::collection($workspaces->items()),
+        'meta' => [
+            'current_page' => $workspaces->currentPage(),
+            'last_page' => $workspaces->lastPage(),
+            'per_page' => $workspaces->perPage(),
+            'total' => $workspaces->total(),
+        ],
+    ]);
+}
 
     /**
      * Store a newly created workspace.
