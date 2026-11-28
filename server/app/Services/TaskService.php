@@ -5,24 +5,24 @@ namespace App\Services;
 use App\Models\Task;
 use App\Models\TaskList;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
 class TaskService
 {
     /**
-     * Get all tasks owned by the authenticated user.
-     */
-    public function index(User $user): Collection
-    {
-        return Task::with('taskList')
-            ->whereHas('taskList.project.workspace', function ($query) use ($user) {
-                $query->where('owner_id', $user->id);
-            })
-            ->orderBy('position')
-            ->get();
-    }
+ * Get all tasks owned by the authenticated user.
+ */
+public function index(User $user, int $perPage): LengthAwarePaginator
+{
+    return Task::with('taskList')
+        ->whereHas('taskList.project.workspace', function ($query) use ($user) {
+            $query->where('owner_id', $user->id);
+        })
+        ->orderBy('position')
+        ->paginate($perPage);
+}
 
     /**
      * Create a new task.

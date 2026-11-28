@@ -19,20 +19,32 @@ class TaskController extends Controller
     }
 
     /**
-     * Display a listing of the authenticated user's tasks.
-     */
-    public function index(Request $request): JsonResponse
-    {
-        $tasks = $this->taskService->index(
-            $request->user()
-        );
+ * Display a listing of the authenticated user's tasks.
+ */
+public function index(Request $request): JsonResponse
+{
+    $perPage = min(
+        max($request->integer('per_page', 10), 1),
+        100
+    );
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Tasks retrieved successfully.',
-            'data' => TaskResource::collection($tasks),
-        ]);
-    }
+    $tasks = $this->taskService->index(
+        $request->user(),
+        $perPage
+    );
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Tasks retrieved successfully.',
+        'data' => TaskResource::collection($tasks->items()),
+        'meta' => [
+            'current_page' => $tasks->currentPage(),
+            'last_page' => $tasks->lastPage(),
+            'per_page' => $tasks->perPage(),
+            'total' => $tasks->total(),
+        ],
+    ]);
+}
 
     /**
      * Store a newly created task.
