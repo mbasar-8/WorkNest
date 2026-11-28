@@ -14,3 +14,4 @@ require __DIR__.'/api/profile.php';
 require __DIR__.'/api/workspace.php';
 require __DIR__.'/api/project.php';
 require __DIR__.'/api/task-list.php';
+require __DIR__.'/api/task.php';

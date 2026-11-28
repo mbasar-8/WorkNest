@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TaskList extends Model
 {
@@ -25,5 +26,14 @@ class TaskList extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * Get the tasks for the task list.
+     */
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class)
+            ->orderBy('position');
     }
 }
