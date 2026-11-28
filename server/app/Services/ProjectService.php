@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\Project;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
@@ -17,17 +17,17 @@ class ProjectService
 ) {
 }
     /**
-     * Get all projects owned by the authenticated user.
-     */
-    public function index(User $user): Collection
-    {
-        return Project::with('workspace')
-            ->whereHas('workspace', function ($query) use ($user) {
-                $query->where('owner_id', $user->id);
-            })
-            ->latest()
-            ->get();
-    }
+ * Get all projects owned by the authenticated user.
+ */
+public function index(User $user, int $perPage): LengthAwarePaginator
+{
+    return Project::with('workspace')
+        ->whereHas('workspace', function ($query) use ($user) {
+            $query->where('owner_id', $user->id);
+        })
+        ->latest()
+        ->paginate($perPage);
+}
 
     /**
  * Create a new project.

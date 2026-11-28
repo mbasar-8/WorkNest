@@ -19,20 +19,32 @@ class ProjectController extends Controller
     }
 
     /**
-     * Display a listing of the authenticated user's projects.
-     */
-    public function index(Request $request): JsonResponse
-    {
-        $projects = $this->projectService->index(
-            $request->user()
-        );
+ * Display a listing of the authenticated user's projects.
+ */
+public function index(Request $request): JsonResponse
+{
+    $perPage = min(
+        max($request->integer('per_page', 10), 1),
+        100
+    );
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Projects retrieved successfully.',
-            'data' => ProjectResource::collection($projects),
-        ]);
-    }
+    $projects = $this->projectService->index(
+        $request->user(),
+        $perPage
+    );
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Projects retrieved successfully.',
+        'data' => ProjectResource::collection($projects->items()),
+        'meta' => [
+            'current_page' => $projects->currentPage(),
+            'last_page' => $projects->lastPage(),
+            'per_page' => $projects->perPage(),
+            'total' => $projects->total(),
+        ],
+    ]);
+}
 
     /**
      * Store a newly created project.
