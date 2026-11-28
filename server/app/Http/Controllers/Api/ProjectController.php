@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Project\StoreProjectRequest;
+use App\Http\Requests\Project\UpdateProjectRequest;
+use App\Http\Resources\ProjectResource;
+use App\Models\Project;
+use App\Services\ProjectService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class ProjectController extends Controller
+{
+    public function __construct(
+        private readonly ProjectService $projectService
+    ) {
+    }
+
+    /**
+     * Display a listing of the authenticated user's projects.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $projects = $this->projectService->index(
+            $request->user()
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Projects retrieved successfully.',
+            'data' => ProjectResource::collection($projects),
+        ]);
+    }
+
+    /**
+     * Store a newly created project.
+     */
+    public function store(StoreProjectRequest $request): JsonResponse
+    {
+        $project = $this->projectService->store(
+            $request->user(),
+            $request->validated()
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Project created successfully.',
+            'data' => new ProjectResource($project),
+        ], 201);
+    }
+
+    /**
+     * Display the specified project.
+     */
+    public function show(
+        Request $request,
+        Project $project
+    ): JsonResponse {
+        $project = $this->projectService->show(
+            $request->user(),
+            $project
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Project retrieved successfully.',
+            'data' => new ProjectResource($project),
+        ]);
+    }
+
+    /**
+     * Update the specified project.
+     */
+    public function update(
+        UpdateProjectRequest $request,
+        Project $project
+    ): JsonResponse {
+        $project = $this->projectService->update(
+            $request->user(),
+            $project,
+            $request->validated()
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Project updated successfully.',
+            'data' => new ProjectResource($project),
+        ]);
+    }
+
+    /**
+     * Remove the specified project.
+     */
+    public function destroy(
+        Request $request,
+        Project $project
+    ): JsonResponse {
+        $this->projectService->destroy(
+            $request->user(),
+            $project
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Project deleted successfully.',
+        ]);
+    }
+}

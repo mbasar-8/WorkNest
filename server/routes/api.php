@@ -12,3 +12,4 @@ Route::get('/health', function () {
 require __DIR__.'/api/auth.php';
 require __DIR__.'/api/profile.php';
 require __DIR__.'/api/workspace.php';
+require __DIR__.'/api/project.php';

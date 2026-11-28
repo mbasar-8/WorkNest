@@ -37,9 +37,17 @@ class Workspace extends Model
         return $this->hasMany(WorkspaceMember::class);
     }
 
+    /**
+ * Get all projects for the workspace.
+ */
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
+    }
+
 
     public function getRouteKeyName(): string
-{
-    return 'slug';
-}
+    {
+        return 'slug';
+    }
 }
