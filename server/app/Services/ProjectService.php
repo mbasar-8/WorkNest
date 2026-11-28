@@ -7,9 +7,15 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use App\Services\TaskListService;
 
 class ProjectService
 {
+    public function __construct(
+    private readonly TaskListService $taskListService,
+) {
+}
     /**
      * Get all projects owned by the authenticated user.
      */
@@ -24,12 +30,14 @@ class ProjectService
     }
 
     /**
-     * Create a new project.
-     *
-     * @param array<string, mixed> $data
-     */
-    public function store(User $user, array $data): Project
-    {
+ * Create a new project.
+ *
+ * @param array<string, mixed> $data
+ */
+public function store(User $user, array $data): Project
+{
+    return DB::transaction(function () use ($user, $data) {
+
         $workspace = $user->ownedWorkspaces()
             ->findOrFail($data['workspace_id']);
 
@@ -44,9 +52,11 @@ class ProjectService
             'due_date' => $data['due_date'] ?? null,
         ]);
 
-        return $project->load('workspace');
-    }
+        $this->taskListService->createDefaultLists($project);
 
+        return $project->load('workspace');
+    });
+}
     /**
      * Show a project.
      */
