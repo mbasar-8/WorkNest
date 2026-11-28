@@ -9,35 +9,43 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use App\Models\Profile;
+use App\Services\WorkspaceService;
+use Illuminate\Support\Facades\DB;
 
 class AuthService
 {
     public function __construct(
-        protected UserOtpService $userOtpService,
-    ) {
-    }
+    private readonly UserOtpService $userOtpService,
+    private readonly WorkspaceService $workspaceService,
+) {
+}
 
     /**
-     * Register a new user.
-     */
-    public function register(array $data): User
+ * Register a new user.
+ */
+public function register(array $data): User
 {
-    $user = User::create([
-        'name' => $data['name'],
-        'email' => $data['email'],
-        'password' => $data['password'],
-    ]);
+    return DB::transaction(function () use ($data) {
 
-    Profile::create([
-        'user_id' => $user->id,
-    ]);
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => $data['password'],
+        ]);
 
-    $this->userOtpService->send(
-        $user,
-        OtpType::EMAIL_VERIFICATION
-    );
+        Profile::create([
+            'user_id' => $user->id,
+        ]);
 
-    return $user;
+        $this->workspaceService->createPersonalWorkspace($user);
+
+        $this->userOtpService->send(
+            $user,
+            OtpType::EMAIL_VERIFICATION
+        );
+
+        return $user;
+    });
 }
 
     /**
