@@ -19,20 +19,32 @@ class TaskListController extends Controller
     }
 
     /**
-     * Display a listing of the authenticated user's task lists.
-     */
-    public function index(Request $request): JsonResponse
-    {
-        $taskLists = $this->taskListService->index(
-            $request->user()
-        );
+ * Display a listing of the authenticated user's task lists.
+ */
+public function index(Request $request): JsonResponse
+{
+    $perPage = min(
+        max($request->integer('per_page', 10), 1),
+        100
+    );
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Task lists retrieved successfully.',
-            'data' => TaskListResource::collection($taskLists),
-        ]);
-    }
+    $taskLists = $this->taskListService->index(
+        $request->user(),
+        $perPage
+    );
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Task lists retrieved successfully.',
+        'data' => TaskListResource::collection($taskLists->items()),
+        'meta' => [
+            'current_page' => $taskLists->currentPage(),
+            'last_page' => $taskLists->lastPage(),
+            'per_page' => $taskLists->perPage(),
+            'total' => $taskLists->total(),
+        ],
+    ]);
+}
 
     /**
      * Store a newly created task list.

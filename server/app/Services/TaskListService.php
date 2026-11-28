@@ -5,23 +5,23 @@ namespace App\Services;
 use App\Models\Project;
 use App\Models\TaskList;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class TaskListService
 {
     /**
-     * Get all task lists for the authenticated user's projects.
-     */
-    public function index(User $user): Collection
-    {
-        return TaskList::with('project')
-            ->whereHas('project.workspace', function ($query) use ($user) {
-                $query->where('owner_id', $user->id);
-            })
-            ->orderBy('position')
-            ->get();
-    }
+ * Get all task lists for the authenticated user's projects.
+ */
+public function index(User $user, int $perPage): LengthAwarePaginator
+{
+    return TaskList::with('project')
+        ->whereHas('project.workspace', function ($query) use ($user) {
+            $query->where('owner_id', $user->id);
+        })
+        ->orderBy('position')
+        ->paginate($perPage);
+}
 
     /**
      * Create a new task list.
