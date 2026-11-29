@@ -1,3 +1,8 @@
 export default function LoginPage() {
-    return <h1>Login</h1>;
+    return (
+        <section>
+            <h1>Login</h1>
+            <p>Welcome back to WorkNest.</p>
+        </section>
+    );
 }

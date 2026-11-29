@@ -1,3 +1,8 @@
 export default function RegisterPage() {
-    return <h1>Register</h1>;
+    return (
+        <section>
+            <h1>Register</h1>
+            <p>Create your WorkNest account.</p>
+        </section>
+    );
 }
