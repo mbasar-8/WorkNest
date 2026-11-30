@@ -1,28 +1,45 @@
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
 import Label from "../../components/ui/Label";
-import { zodResolver } from "@hookform/resolvers/zod";
+
 import { loginSchema } from "../../schemas/auth/loginSchema";
 import { login } from "../../api/auth";
+import { useAuth } from "../../contexts/AuthContext";
 
 export default function LoginPage() {
+    const navigate = useNavigate();
+
+    const { login: loginUser } = useAuth();
+
     const {
-    register,
-    handleSubmit,
-    formState: { errors },
-} = useForm({
-    resolver: zodResolver(loginSchema),
-});
+        register,
+        handleSubmit,
+        formState: { errors },
+    } = useForm({
+        resolver: zodResolver(loginSchema),
+    });
 
     const onSubmit = async (data) => {
     try {
         const response = await login(data);
 
-        console.log(response);
+        loginUser({
+            user: response.data.user,
+            token: response.data.token,
+        });
+
+        toast.success(response.message);
+
+        navigate("/dashboard");
     } catch (error) {
-        console.error(error.response?.data ?? error);
+        toast.error(
+            error.response?.data?.message || "Login failed."
+        );
     }
 };
 
@@ -55,10 +72,10 @@ export default function LoginPage() {
                     />
 
                     {errors.email && (
-    <p className="mt-1 text-sm text-red-600">
-        {errors.email.message}
-    </p>
-)}
+                        <p className="mt-1 text-sm text-red-600">
+                            {errors.email.message}
+                        </p>
+                    )}
                 </div>
 
                 <div>
@@ -74,10 +91,10 @@ export default function LoginPage() {
                     />
 
                     {errors.password && (
-    <p className="mt-1 text-sm text-red-600">
-        {errors.password.message}
-    </p>
-)}
+                        <p className="mt-1 text-sm text-red-600">
+                            {errors.password.message}
+                        </p>
+                    )}
                 </div>
 
                 <Button type="submit">
