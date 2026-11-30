@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 
 import AuthLayout from "./layouts/AuthLayout";
+import DashboardLayout from "./layouts/DashboardLayout";
 
 import HomePage from "./pages/HomePage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -29,14 +30,18 @@ export default function App() {
     <Route path="/register" element={<RegisterPage />} />
 </Route>
 
-            <Route
-                path="/dashboard"
-                element={
-                    <ProtectedRoute>
-                        <DashboardPage />
-                    </ProtectedRoute>
-                }
-            />
+    <Route
+        element={
+            <ProtectedRoute>
+                <DashboardLayout />
+            </ProtectedRoute>
+        }
+    >
+        <Route
+            path="/dashboard"
+            element={<DashboardPage />}
+        />
+    </Route>
 
             <Route path="*" element={<NotFoundPage />} />
         </Routes>

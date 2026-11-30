@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import { getDashboard } from "../../api/dashboard";
-import Navbar from "../../components/layout/Navbar";
+import {
+    BriefcaseBusiness,
+    FolderKanban,
+    ListTodo,
+    CheckSquare,
+    CircleCheckBig,
+    Clock3,
+    TriangleAlert,
+} from "lucide-react";
+
+import StatCard from "../../components/dashboard/StatCard";
 
 export default function DashboardPage() {
     const [dashboard, setDashboard] = useState(null);
@@ -27,17 +37,80 @@ export default function DashboardPage() {
 
     return (
     <>
-        <Navbar />
-
-        <main className="p-6">
-            <h1 className="mb-6 text-3xl font-bold">
+        <div className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900">
                 Dashboard
             </h1>
 
-            <pre className="overflow-auto rounded-lg bg-gray-100 p-4">
-                {JSON.stringify(dashboard, null, 2)}
-            </pre>
-        </main>
+            <p className="mt-2 text-gray-500">
+                Welcome to your WorkNest dashboard.
+            </p>
+        </div>
+
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+    <StatCard
+        title="Workspaces"
+        value={dashboard.workspace_count}
+        description="Total workspaces"
+        icon={BriefcaseBusiness}
+        iconBg="bg-blue-100"
+        iconColor="text-blue-600"
+    />
+
+    <StatCard
+        title="Projects"
+        value={dashboard.project_count}
+        description="Active projects"
+        icon={FolderKanban}
+        iconBg="bg-violet-100"
+        iconColor="text-violet-600"
+    />
+
+    <StatCard
+        title="Task Lists"
+        value={dashboard.task_list_count}
+        description="Project lists"
+        icon={ListTodo}
+        iconBg="bg-amber-100"
+        iconColor="text-amber-600"
+    />
+
+    <StatCard
+        title="Tasks"
+        value={dashboard.task_count}
+        description="Total tasks"
+        icon={CheckSquare}
+        iconBg="bg-indigo-100"
+        iconColor="text-indigo-600"
+    />
+
+    <StatCard
+        title="Completed"
+        value={dashboard.completed_task_count}
+        description="Finished tasks"
+        icon={CircleCheckBig}
+        iconBg="bg-green-100"
+        iconColor="text-green-600"
+    />
+
+    <StatCard
+        title="Pending"
+        value={dashboard.pending_task_count}
+        description="Waiting to finish"
+        icon={Clock3}
+        iconBg="bg-orange-100"
+        iconColor="text-orange-600"
+    />
+
+    <StatCard
+        title="Overdue"
+        value={dashboard.overdue_task_count}
+        description="Need attention"
+        icon={TriangleAlert}
+        iconBg="bg-red-100"
+        iconColor="text-red-600"
+    />
+</div>
     </>
 );
 }
