@@ -16,6 +16,7 @@ import GuestRoute from "./components/routes/GuestRoute";
 
 import WorkspaceListPage from "./pages/workspace/WorkspaceListPage";
 import CreateWorkspacePage from "./pages/workspace/CreateWorkspacePage";
+import EditWorkspacePage from "./pages/workspace/EditWorkspacePage";
 
 export default function App() {
     return (
@@ -53,6 +54,11 @@ export default function App() {
 <Route
     path="/workspaces/create"
     element={<CreateWorkspacePage />}
+/>
+
+<Route
+    path="/workspaces/:slug/edit"
+    element={<EditWorkspacePage />}
 />
     </Route>
 

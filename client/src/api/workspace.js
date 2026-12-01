@@ -27,3 +27,9 @@ export const deleteWorkspace = async (slug) => {
 
     return response.data;
 };
+
+export const getWorkspace = async (slug) => {
+    const response = await api.get(`/workspaces/${slug}`);
+
+    return response.data;
+};

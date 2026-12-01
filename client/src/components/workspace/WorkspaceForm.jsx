@@ -8,6 +8,8 @@ import Input from "../ui/Input";
 import Label from "../ui/Label";
 import Textarea from "../ui/Textarea";
 
+import { Link } from "react-router-dom";
+
 export default function WorkspaceForm({
     mode = "create",
     initialData = {},
@@ -68,18 +70,25 @@ export default function WorkspaceForm({
 )}
             </div>
 
-            <div className="flex justify-end">
-                <Button
-    type="submit"
-    disabled={isSubmitting}
->
-    {isSubmitting
-        ? "Saving..."
-        : mode === "create"
-            ? "Create Workspace"
-            : "Update Workspace"}
-</Button>
-            </div>
+            <div className="flex justify-end gap-3">
+    <Link
+        to="/workspaces"
+        className="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 transition hover:bg-gray-100"
+    >
+        Cancel
+    </Link>
+
+    <Button
+        type="submit"
+        disabled={isSubmitting}
+    >
+        {isSubmitting
+            ? "Saving..."
+            : mode === "create"
+                ? "Create Workspace"
+                : "Update Workspace"}
+    </Button>
+</div>
         </form>
     );
 }

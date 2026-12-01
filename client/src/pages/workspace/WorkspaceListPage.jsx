@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 
-import { getWorkspaces } from "../../api/workspace";
+import {
+    getWorkspaces,
+    deleteWorkspace,
+} from "../../api/workspace";
 
 import WorkspaceCard from "../../components/workspace/WorkspaceCard";
 import WorkspaceEmpty from "../../components/workspace/WorkspaceEmpty";
 import WorkspaceSkeleton from "../../components/workspace/WorkspaceSkeleton";
 import { Link } from "react-router-dom";
+import { toast } from "react-hot-toast";
 
 export default function WorkspaceListPage() {
     const [workspaces, setWorkspaces] = useState([]);
@@ -29,6 +33,31 @@ export default function WorkspaceListPage() {
 
         fetchWorkspaces();
     }, []);
+
+    const handleDelete = async (workspace) => {
+    const confirmed = window.confirm(
+        `Are you sure you want to delete "${workspace.name}"?`
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const response = await deleteWorkspace(workspace.slug);
+
+        toast.success(response.message);
+
+        setWorkspaces((previous) =>
+            previous.filter((item) => item.id !== workspace.id)
+        );
+    } catch (error) {
+        toast.error(
+            error.response?.data?.message ??
+                "Failed to delete workspace."
+        );
+    }
+};
 
     if (loading) {
     return (
@@ -67,9 +96,10 @@ export default function WorkspaceListPage() {
     <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {workspaces.map((workspace) => (
             <WorkspaceCard
-                key={workspace.id}
-                workspace={workspace}
-            />
+    key={workspace.id}
+    workspace={workspace}
+    onDelete={handleDelete}
+/>
         ))}
     </div>
 )}
