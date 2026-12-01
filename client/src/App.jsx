@@ -14,6 +14,9 @@ import DashboardPage from "./pages/dashboard/DashboardPage";
 import ProtectedRoute from "./components/routes/ProtectedRoute";
 import GuestRoute from "./components/routes/GuestRoute";
 
+import WorkspaceListPage from "./pages/workspace/WorkspaceListPage";
+import CreateWorkspacePage from "./pages/workspace/CreateWorkspacePage";
+
 export default function App() {
     return (
         <Routes>
@@ -41,6 +44,16 @@ export default function App() {
             path="/dashboard"
             element={<DashboardPage />}
         />
+
+        <Route
+    path="/workspaces"
+    element={<WorkspaceListPage />}
+/>
+
+<Route
+    path="/workspaces/create"
+    element={<CreateWorkspacePage />}
+/>
     </Route>
 
             <Route path="*" element={<NotFoundPage />} />
