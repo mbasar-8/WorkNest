@@ -18,7 +18,6 @@ import WorkspaceListPage from "./pages/workspace/WorkspaceListPage";
 import CreateWorkspacePage from "./pages/workspace/CreateWorkspacePage";
 import EditWorkspacePage from "./pages/workspace/EditWorkspacePage";
 
-import ProjectWorkspaceSelectPage from "./pages/project/ProjectWorkspaceSelectPage";
 import ProjectListPage from "./pages/project/ProjectListPage";
 import CreateProjectPage from "./pages/project/CreateProjectPage";
 import EditProjectPage from "./pages/project/EditProjectPage";
@@ -68,11 +67,6 @@ export default function App() {
                 <Route
                     path="/workspaces/:slug/edit"
                     element={<EditWorkspacePage />}
-                />
-
-                <Route
-                    path="/projects"
-                    element={<ProjectWorkspaceSelectPage />}
                 />
 
                 <Route

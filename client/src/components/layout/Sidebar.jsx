@@ -2,12 +2,10 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
     LayoutDashboard,
     BriefcaseBusiness,
-    FolderKanban,
     ListTodo,
     User,
+    LogOut,
 } from "lucide-react";
-
-import { LogOut } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { logout as logoutApi } from "../../api/auth";
@@ -25,11 +23,6 @@ const menuItems = [
         icon: BriefcaseBusiness,
     },
     {
-        name: "Projects",
-        path: "/projects",
-        icon: FolderKanban,
-    },
-    {
         name: "Tasks",
         path: "/tasks",
         icon: ListTodo,
@@ -42,24 +35,24 @@ const menuItems = [
 ];
 
 export default function Sidebar() {
-
     const navigate = useNavigate();
 
-const { logout } = useAuth();
+    const { logout } = useAuth();
 
-const handleLogout = async () => {
-    try {
-        await logoutApi();
-    } catch (error) {
-        console.error(error);
-    } finally {
-        logout();
+    const handleLogout = async () => {
+        try {
+            await logoutApi();
+        } catch (error) {
+            console.error(error);
+        } finally {
+            logout();
 
-        toast.success("Logged out successfully.");
+            toast.success("Logged out successfully.");
 
-        navigate("/login");
-    }
-};
+            navigate("/login");
+        }
+    };
+
     return (
         <aside className="flex h-screen w-64 flex-col border-r bg-white">
             <div className="border-b p-6">
@@ -89,8 +82,10 @@ const handleLogout = async () => {
                     ))}
                 </ul>
             </nav>
+
             <div className="border-t p-4">
                 <button
+                    type="button"
                     onClick={handleLogout}
                     className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-red-600 transition hover:bg-red-50"
                 >
