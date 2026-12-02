@@ -5,40 +5,79 @@ namespace App\Services;
 use App\Models\Project;
 use App\Models\TaskList;
 use App\Models\User;
+use App\Models\Workspace;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class TaskListService
 {
     /**
- * Get all task lists for the authenticated user's projects.
- */
-public function index(User $user, int $perPage): LengthAwarePaginator
-{
-    return TaskList::with('project')
-        ->whereHas('project.workspace', function ($query) use ($user) {
-            $query->where('owner_id', $user->id);
-        })
-        ->orderBy('position')
-        ->paginate($perPage);
-}
+     * Ensure the authenticated user owns the workspace,
+     * project and task list.
+     */
+    private function ensureOwnership(
+        User $user,
+        Workspace $workspace,
+        Project $project,
+        ?TaskList $taskList = null
+    ): void {
+        if ($workspace->owner_id !== $user->id) {
+            throw new ModelNotFoundException();
+        }
+
+        if ($project->workspace_id !== $workspace->id) {
+            throw new ModelNotFoundException();
+        }
+
+        if ($taskList !== null) {
+            if ($taskList->project_id !== $project->id) {
+                throw new ModelNotFoundException();
+            }
+        }
+    }
+
+    /**
+     * Get all task lists for a project.
+     */
+    public function index(
+        User $user,
+        Workspace $workspace,
+        Project $project,
+        int $perPage
+    ): LengthAwarePaginator {
+        $this->ensureOwnership(
+            $user,
+            $workspace,
+            $project
+        );
+
+        return TaskList::query()
+            ->where('project_id', $project->id)
+            ->orderBy('position')
+            ->paginate($perPage);
+    }
 
     /**
      * Create a new task list.
      *
-     * @param array<string, mixed> $data
+     * @param array<string,mixed> $data
      */
-    public function store(User $user, array $data): TaskList
-    {
-        $project = Project::query()
-            ->whereHas('workspace', function ($query) use ($user) {
-                $query->where('owner_id', $user->id);
-            })
-            ->findOrFail($data['project_id']);
+    public function store(
+        User $user,
+        Workspace $workspace,
+        Project $project,
+        array $data
+    ): TaskList {
+        $this->ensureOwnership(
+            $user,
+            $workspace,
+            $project
+        );
 
         $position = $data['position']
             ?? (
-                TaskList::where('project_id', $project->id)
+                TaskList::query()
+                    ->where('project_id', $project->id)
                     ->max('position') + 1
             );
 
@@ -53,10 +92,11 @@ public function index(User $user, int $perPage): LengthAwarePaginator
     }
 
     /**
-     * Create the default task lists for a project.
+     * Create the default task lists.
      */
-    public function createDefaultLists(Project $project): void
-    {
+    public function createDefaultLists(
+        Project $project
+    ): void {
         $defaultLists = [
             [
                 'name' => 'Todo',
@@ -86,39 +126,43 @@ public function index(User $user, int $perPage): LengthAwarePaginator
         }
     }
 
-    /**
+        /**
      * Display the specified task list.
      */
-    public function show(User $user, TaskList $taskList): TaskList
-    {
-        $this->ensureOwnership($user, $taskList);
+    public function show(
+        User $user,
+        Workspace $workspace,
+        Project $project,
+        TaskList $taskList
+    ): TaskList {
+        $this->ensureOwnership(
+            $user,
+            $workspace,
+            $project,
+            $taskList
+        );
 
         return $taskList->load('project');
     }
 
     /**
-     * Ensure the authenticated user owns the task list.
-     */
-    private function ensureOwnership(User $user, TaskList $taskList): void
-    {
-        $taskList->loadMissing('project.workspace');
-
-        if ($taskList->project->workspace->owner_id !== $user->id) {
-            throw new ModelNotFoundException();
-        }
-    }
-
-    /**
      * Update the specified task list.
      *
-     * @param array<string, mixed> $data
+     * @param array<string,mixed> $data
      */
     public function update(
         User $user,
+        Workspace $workspace,
+        Project $project,
         TaskList $taskList,
         array $data
     ): TaskList {
-        $this->ensureOwnership($user, $taskList);
+        $this->ensureOwnership(
+            $user,
+            $workspace,
+            $project,
+            $taskList
+        );
 
         if (
             isset($data['position']) &&
@@ -132,7 +176,9 @@ public function index(User $user, int $perPage): LengthAwarePaginator
 
         $taskList->update([
             'name' => $data['name'],
-            'color' => $data['color'] ?? $taskList->color,
+            'color' => array_key_exists('color', $data)
+                ? $data['color']
+                : $taskList->color,
         ]);
 
         return $taskList->fresh()->load('project');
@@ -143,9 +189,16 @@ public function index(User $user, int $perPage): LengthAwarePaginator
      */
     public function destroy(
         User $user,
+        Workspace $workspace,
+        Project $project,
         TaskList $taskList
     ): void {
-        $this->ensureOwnership($user, $taskList);
+        $this->ensureOwnership(
+            $user,
+            $workspace,
+            $project,
+            $taskList
+        );
 
         $deletedPosition = $taskList->position;
         $projectId = $taskList->project_id;
