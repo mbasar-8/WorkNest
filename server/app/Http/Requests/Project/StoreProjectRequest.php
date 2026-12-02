@@ -23,12 +23,6 @@ class StoreProjectRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'workspace_id' => [
-                'required',
-                'integer',
-                'exists:workspaces,id',
-            ],
-
             'name' => [
                 'required',
                 'string',
