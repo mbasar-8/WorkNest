@@ -1,5 +1,10 @@
 import { Link } from "react-router-dom";
-import { Pencil, Trash2, CalendarDays } from "lucide-react";
+import {
+    Pencil,
+    Trash2,
+    CalendarDays,
+    ListTodo,
+} from "lucide-react";
 
 export default function ProjectCard({
     project,
@@ -63,7 +68,15 @@ export default function ProjectCard({
                 )}
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-gray-100 pt-4">
+            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-gray-100 pt-4">
+                <Link
+                    to={`/workspaces/${workspaceSlug}/projects/${project.slug}/task-lists`}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
+                >
+                    <ListTodo size={15} />
+                    Task Lists
+                </Link>
+
                 <Link
                     to={`/workspaces/${workspaceSlug}/projects/${project.slug}/edit`}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"

@@ -1,4 +1,3 @@
-
 import { Routes, Route } from "react-router-dom";
 
 import AuthLayout from "./layouts/AuthLayout";
@@ -23,6 +22,10 @@ import ProjectWorkspaceSelectPage from "./pages/project/ProjectWorkspaceSelectPa
 import ProjectListPage from "./pages/project/ProjectListPage";
 import CreateProjectPage from "./pages/project/CreateProjectPage";
 import EditProjectPage from "./pages/project/EditProjectPage";
+
+import TaskListListPage from "./pages/taskList/TaskListPage";
+import CreateTaskListPage from "./pages/taskList/CreateTaskListPage";
+import EditTaskListPage from "./pages/taskList/EditTaskListPage";
 
 export default function App() {
     return (
@@ -85,6 +88,23 @@ export default function App() {
                 <Route
                     path="/workspaces/:workspaceSlug/projects/:projectSlug/edit"
                     element={<EditProjectPage />}
+                />
+
+                {/* Task Lists */}
+
+                <Route
+                    path="/workspaces/:workspaceSlug/projects/:projectSlug/task-lists"
+                    element={<TaskListListPage />}
+                />
+
+                <Route
+                    path="/workspaces/:workspaceSlug/projects/:projectSlug/task-lists/create"
+                    element={<CreateTaskListPage />}
+                />
+
+                <Route
+                    path="/workspaces/:workspaceSlug/projects/:projectSlug/task-lists/:taskListId/edit"
+                    element={<EditTaskListPage />}
                 />
             </Route>
 
