@@ -25,13 +25,15 @@ class UpdateTaskRequest extends FormRequest
         return [
             'title' => [
                 'sometimes',
+                'required',
                 'string',
-                'max:255',
+                'max:150',
             ],
 
             'description' => [
                 'nullable',
                 'string',
+                'max:5000',
             ],
 
             'priority' => [
@@ -47,6 +49,7 @@ class UpdateTaskRequest extends FormRequest
             'due_date' => [
                 'nullable',
                 'date',
+                'after_or_equal:today',
             ],
 
             'completed_at' => [

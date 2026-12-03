@@ -23,21 +23,16 @@ class StoreTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'task_list_id' => [
-                'required',
-                'integer',
-                'exists:task_lists,id',
-            ],
-
             'title' => [
                 'required',
                 'string',
-                'max:255',
+                'max:150',
             ],
 
             'description' => [
                 'nullable',
                 'string',
+                'max:5000',
             ],
 
             'priority' => [

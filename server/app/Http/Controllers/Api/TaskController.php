@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Task\MoveTaskRequest;
 use App\Http\Requests\Task\StoreTaskRequest;
 use App\Http\Requests\Task\UpdateTaskRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
+use App\Models\TaskList;
 use App\Services\TaskService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,41 +21,46 @@ class TaskController extends Controller
     }
 
     /**
- * Display a listing of the authenticated user's tasks.
- */
-public function index(Request $request): JsonResponse
-{
-    $perPage = min(
-        max($request->integer('per_page', 10), 1),
-        100
-    );
+     * Display a listing of tasks for the specified task list.
+     */
+    public function index(
+        Request $request,
+        TaskList $taskList
+    ): JsonResponse {
+        $perPage = min(
+            max($request->integer('per_page', 10), 1),
+            100
+        );
 
-    $tasks = $this->taskService->index(
-        $request->user(),
-        $perPage
-    );
+        $tasks = $this->taskService->index(
+            $request->user(),
+            $taskList,
+            $perPage
+        );
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Tasks retrieved successfully.',
-        'data' => TaskResource::collection($tasks->items()),
-        'meta' => [
-            'current_page' => $tasks->currentPage(),
-            'last_page' => $tasks->lastPage(),
-            'per_page' => $tasks->perPage(),
-            'total' => $tasks->total(),
-        ],
-    ]);
-}
+        return response()->json([
+            'success' => true,
+            'message' => 'Tasks retrieved successfully.',
+            'data' => TaskResource::collection($tasks->items()),
+            'meta' => [
+                'current_page' => $tasks->currentPage(),
+                'last_page' => $tasks->lastPage(),
+                'per_page' => $tasks->perPage(),
+                'total' => $tasks->total(),
+            ],
+        ]);
+    }
 
     /**
      * Store a newly created task.
      */
     public function store(
-        StoreTaskRequest $request
+        StoreTaskRequest $request,
+        TaskList $taskList
     ): JsonResponse {
         $task = $this->taskService->store(
             $request->user(),
+            $taskList,
             $request->validated()
         );
 
@@ -64,7 +71,7 @@ public function index(Request $request): JsonResponse
         ], 201);
     }
 
-    /**
+        /**
      * Display the specified task.
      */
     public function show(
@@ -99,6 +106,26 @@ public function index(Request $request): JsonResponse
         return response()->json([
             'success' => true,
             'message' => 'Task updated successfully.',
+            'data' => new TaskResource($task),
+        ]);
+    }
+
+    /**
+     * Move the specified task.
+     */
+    public function move(
+        MoveTaskRequest $request,
+        Task $task
+    ): JsonResponse {
+        $task = $this->taskService->move(
+            $request->user(),
+            $task,
+            $request->validated()
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Task moved successfully.',
             'data' => new TaskResource($task),
         ]);
     }
