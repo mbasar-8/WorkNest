@@ -6,6 +6,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
 import Label from "../ui/Label";
+import Textarea from "../ui/Textarea";
+import Select from "../ui/Select";
+import ColorInput from "../ui/ColorInput";
+
 import { projectSchema } from "../../schemas/project/projectSchema";
 
 export default function ProjectForm({
@@ -14,6 +18,7 @@ export default function ProjectForm({
     isSubmitting = false,
 }) {
     const { workspaceSlug } = useParams();
+
     const isEditing = Boolean(initialData);
 
     const {
@@ -64,12 +69,16 @@ export default function ProjectForm({
             className="space-y-5"
         >
             <div>
-                <Label htmlFor="name">Project Name</Label>
+                <Label htmlFor="name">
+                    Project Name
+                </Label>
+
                 <Input
                     id="name"
                     placeholder="Enter project name"
                     {...register("name")}
                 />
+
                 {errors.name && (
                     <p className="mt-1 text-sm text-red-600">
                         {errors.name.message}
@@ -78,14 +87,17 @@ export default function ProjectForm({
             </div>
 
             <div>
-                <Label htmlFor="description">Description</Label>
-                <textarea
+                <Label htmlFor="description">
+                    Description
+                </Label>
+
+                <Textarea
                     id="description"
                     rows={4}
                     placeholder="Describe your project..."
                     {...register("description")}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                 />
+
                 {errors.description && (
                     <p className="mt-1 text-sm text-red-600">
                         {errors.description.message}
@@ -94,13 +106,15 @@ export default function ProjectForm({
             </div>
 
             <div>
-                <Label htmlFor="color">Project Color</Label>
-                <Input
+                <Label htmlFor="color">
+                    Project Color
+                </Label>
+
+                <ColorInput
                     id="color"
-                    type="text"
-                    placeholder="#6366f1"
                     {...register("color")}
                 />
+
                 {errors.color && (
                     <p className="mt-1 text-sm text-red-600">
                         {errors.color.message}
@@ -110,12 +124,16 @@ export default function ProjectForm({
 
             <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                    <Label htmlFor="start_date">Start Date</Label>
+                    <Label htmlFor="start_date">
+                        Start Date
+                    </Label>
+
                     <Input
                         id="start_date"
                         type="date"
                         {...register("start_date")}
                     />
+
                     {errors.start_date && (
                         <p className="mt-1 text-sm text-red-600">
                             {errors.start_date.message}
@@ -124,12 +142,16 @@ export default function ProjectForm({
                 </div>
 
                 <div>
-                    <Label htmlFor="due_date">Due Date</Label>
+                    <Label htmlFor="due_date">
+                        Due Date
+                    </Label>
+
                     <Input
                         id="due_date"
                         type="date"
                         {...register("due_date")}
                     />
+
                     {errors.due_date && (
                         <p className="mt-1 text-sm text-red-600">
                             {errors.due_date.message}
@@ -140,15 +162,22 @@ export default function ProjectForm({
 
             {isEditing && (
                 <div>
-                    <Label htmlFor="status">Project Status</Label>
-                    <select
+                    <Label htmlFor="status">
+                        Project Status
+                    </Label>
+
+                    <Select
                         id="status"
                         {...register("status")}
-                        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                     >
-                        <option value="active">Active</option>
-                        <option value="archived">Archived</option>
-                    </select>
+                        <option value="active">
+                            Active
+                        </option>
+
+                        <option value="archived">
+                            Archived
+                        </option>
+                    </Select>
 
                     {errors.status && (
                         <p className="mt-1 text-sm text-red-600">

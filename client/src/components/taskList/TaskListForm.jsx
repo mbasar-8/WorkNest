@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
 import Label from "../ui/Label";
+import ColorInput from "../ui/ColorInput";
 
 import { taskListSchema } from "../../schemas/taskList/taskListSchema";
 
@@ -104,9 +105,8 @@ export default function TaskListForm({
                         Color
                     </Label>
 
-                    <Input
+                    <ColorInput
                         id="color"
-                        placeholder="#6366f1"
                         {...register("color")}
                     />
 
@@ -118,7 +118,7 @@ export default function TaskListForm({
                 </div>
             </div>
 
-                        <div className="flex justify-end gap-3 border-t border-gray-100 pt-5">
+            <div className="flex justify-end gap-3 border-t border-gray-100 pt-5">
                 <Link
                     to={`/workspaces/${workspaceSlug}/projects/${projectSlug}/task-lists`}
                     className="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"

@@ -36,10 +36,9 @@ class UpdateTaskListRequest extends FormRequest
             ],
 
             'color' => [
-                'nullable',
-                'string',
-                'max:20',
-            ],
+    'nullable',
+    'regex:/^#[A-Fa-f0-9]{6}$/',
+],
         ];
     }
 }
