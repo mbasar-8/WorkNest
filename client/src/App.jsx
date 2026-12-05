@@ -30,6 +30,8 @@ import TaskListListPage from "./pages/taskList/TaskListPage";
 import CreateTaskListPage from "./pages/taskList/CreateTaskListPage";
 import EditTaskListPage from "./pages/taskList/EditTaskListPage";
 
+import ProfilePage from "./pages/profile/ProfilePage";
+
 export default function App() {
     return (
         <Routes>
@@ -60,6 +62,11 @@ export default function App() {
                 <Route
                     path="/dashboard"
                     element={<DashboardPage />}
+                />
+
+                <Route
+                    path="/profile"
+                    element={<ProfilePage />}
                 />
 
                 <Route
