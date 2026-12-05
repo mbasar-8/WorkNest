@@ -17,8 +17,7 @@ class UserOtpNotification extends Notification
     public function __construct(
         protected string $otp,
         protected OtpType $type,
-    ) {
-    }
+    ) {}
 
     /**
      * Get the notification's delivery channels.
@@ -37,12 +36,13 @@ class UserOtpNotification extends Notification
     {
         return (new MailMessage)
             ->subject($this->subject())
-            ->greeting("Hello {$notifiable->name},")
-            ->line($this->message())
-            ->line("OTP: {$this->otp}")
-            ->line('This OTP is valid for '.config('otp.expiry_minutes').' minutes.')
-            ->line('If you did not make this request, you can safely ignore this email.')
-            ->salutation("Regards,\nWorkNest Team");
+            ->markdown('emails.auth.otp', [
+                'title' => $this->title(),
+                'message' => $this->message(),
+                'otp' => $this->otp,
+                'user' => $notifiable,
+                'expiryMinutes' => config('otp.expiry_minutes'),
+            ]);
     }
 
     /**
@@ -67,16 +67,27 @@ class UserOtpNotification extends Notification
     }
 
     /**
+     * Get the email title.
+     */
+    private function title(): string
+    {
+        return match ($this->type) {
+            OtpType::EMAIL_VERIFICATION => 'Verify Your Email',
+            OtpType::PASSWORD_RESET => 'Reset Your Password',
+        };
+    }
+
+    /**
      * Get the email message.
      */
     private function message(): string
     {
         return match ($this->type) {
             OtpType::EMAIL_VERIFICATION =>
-                'Thank you for joining WorkNest. Use the OTP below to verify your email address.',
+            'Thank you for joining WorkNest. Use the verification code below to verify your email address.',
 
             OtpType::PASSWORD_RESET =>
-                'We received a request to reset your WorkNest password. Use the OTP below to continue.',
+            'We received a request to reset your WorkNest password. Use the verification code below to continue.',
         };
     }
 }
