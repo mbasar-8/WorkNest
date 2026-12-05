@@ -32,85 +32,101 @@ export default function DashboardPage() {
     }, []);
 
     if (loading) {
-        return <p className="p-6">Loading...</p>;
+        return (
+            <div className="space-y-8">
+                <div>
+                    <div className="h-8 w-48 animate-pulse rounded-lg bg-gray-200" />
+                    <div className="mt-3 h-4 w-72 animate-pulse rounded bg-gray-200" />
+                </div>
+
+                <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+                    {Array.from({ length: 7 }).map((_, index) => (
+                        <div
+                            key={index}
+                            className="h-40 animate-pulse rounded-xl border border-gray-200 bg-white"
+                        />
+                    ))}
+                </div>
+            </div>
+        );
     }
 
     return (
-    <>
-        <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">
-                Dashboard
-            </h1>
+        <>
+            <div className="mb-8">
+                <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+                    Dashboard
+                </h1>
 
-            <p className="mt-2 text-gray-500">
-                Welcome to your WorkNest dashboard.
-            </p>
-        </div>
+                <p className="mt-2 text-gray-500">
+                    Overview of your workspaces, projects and tasks.
+                </p>
+            </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-    <StatCard
-        title="Workspaces"
-        value={dashboard.workspace_count}
-        description="Total workspaces"
-        icon={BriefcaseBusiness}
-        iconBg="bg-blue-100"
-        iconColor="text-blue-600"
-    />
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+                <StatCard
+                    title="Workspaces"
+                    value={dashboard.workspace_count}
+                    description="Total workspaces"
+                    icon={BriefcaseBusiness}
+                    iconBg="bg-blue-100"
+                    iconColor="text-blue-600"
+                />
 
-    <StatCard
-        title="Projects"
-        value={dashboard.project_count}
-        description="Active projects"
-        icon={FolderKanban}
-        iconBg="bg-violet-100"
-        iconColor="text-violet-600"
-    />
+                <StatCard
+                    title="Projects"
+                    value={dashboard.project_count}
+                    description="Active projects"
+                    icon={FolderKanban}
+                    iconBg="bg-violet-100"
+                    iconColor="text-violet-600"
+                />
 
-    <StatCard
-        title="Task Lists"
-        value={dashboard.task_list_count}
-        description="Project lists"
-        icon={ListTodo}
-        iconBg="bg-amber-100"
-        iconColor="text-amber-600"
-    />
+                <StatCard
+                    title="Task Lists"
+                    value={dashboard.task_list_count}
+                    description="Project lists"
+                    icon={ListTodo}
+                    iconBg="bg-amber-100"
+                    iconColor="text-amber-600"
+                />
 
-    <StatCard
-        title="Tasks"
-        value={dashboard.task_count}
-        description="Total tasks"
-        icon={CheckSquare}
-        iconBg="bg-indigo-100"
-        iconColor="text-indigo-600"
-    />
+                <StatCard
+                    title="Tasks"
+                    value={dashboard.task_count}
+                    description="Total tasks"
+                    icon={CheckSquare}
+                    iconBg="bg-indigo-100"
+                    iconColor="text-indigo-600"
+                />
 
-    <StatCard
-        title="Completed"
-        value={dashboard.completed_task_count}
-        description="Finished tasks"
-        icon={CircleCheckBig}
-        iconBg="bg-green-100"
-        iconColor="text-green-600"
-    />
+                <StatCard
+                    title="Completed"
+                    value={dashboard.completed_task_count}
+                    description="Finished tasks"
+                    icon={CircleCheckBig}
+                    iconBg="bg-green-100"
+                    iconColor="text-green-600"
+                />
 
-    <StatCard
-        title="Pending"
-        value={dashboard.pending_task_count}
-        description="Waiting to finish"
-        icon={Clock3}
-        iconBg="bg-orange-100"
-        iconColor="text-orange-600"
-    />
+                <StatCard
+                    title="Pending"
+                    value={dashboard.pending_task_count}
+                    description="Waiting to finish"
+                    icon={Clock3}
+                    iconBg="bg-orange-100"
+                    iconColor="text-orange-600"
+                />
 
-    <StatCard
-        title="Overdue"
-        value={dashboard.overdue_task_count}
-        description="Need attention"
-        icon={TriangleAlert}
-        iconBg="bg-red-100"
-        iconColor="text-red-600"
-    />
-</div>
-    </>
-);
+                <StatCard
+                    title="Overdue"
+                    value={dashboard.overdue_task_count}
+                    description="Need attention"
+                    icon={TriangleAlert}
+                    iconBg="bg-red-100"
+                    iconColor="text-red-600"
+                />
+            </div>
+        </>
+    );
 }
