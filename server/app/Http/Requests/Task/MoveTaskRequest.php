@@ -29,7 +29,7 @@ class MoveTaskRequest extends FormRequest
             ],
 
             'position' => [
-                'required',
+                'nullable',
                 'integer',
                 'min:1',
             ],

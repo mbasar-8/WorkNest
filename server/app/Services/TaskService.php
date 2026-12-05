@@ -89,7 +89,7 @@ class TaskService
         return $task->fresh()->load('taskList');
     }
 
-        /**
+    /**
      * Move a task.
      *
      * @param array<string, mixed> $data
@@ -115,12 +115,17 @@ class TaskService
                 $targetList
             );
 
-            $newPosition = $this->clampPosition(
-                $targetList,
-                (int) $data['position'],
-                $task
-            );
-
+            $newPosition = isset($data['position'])
+                ? $this->clampPosition(
+                    $targetList,
+                    (int) $data['position'],
+                    $task
+                )
+                : (
+                    $task->task_list_id === $targetList->id
+                    ? $task->position
+                    : $targetList->tasks()->count() + 1
+                );
             if ($task->task_list_id === $targetList->id) {
                 $this->moveWithinList(
                     $task,
@@ -160,7 +165,7 @@ class TaskService
         });
     }
 
-        /**
+    /**
      * Move a task within the same task list.
      */
     private function moveWithinList(
@@ -181,7 +186,6 @@ class TaskService
                     $oldPosition - 1,
                 ])
                 ->increment('position');
-
         } else {
 
             Task::where('task_list_id', $task->task_list_id)
@@ -255,8 +259,8 @@ class TaskService
 
         if (
             $taskList->project
-                ->workspace
-                ->owner_id !== $user->id
+            ->workspace
+            ->owner_id !== $user->id
         ) {
             throw new ModelNotFoundException();
         }
@@ -273,9 +277,9 @@ class TaskService
 
         if (
             $task->taskList
-                ->project
-                ->workspace
-                ->owner_id !== $user->id
+            ->project
+            ->workspace
+            ->owner_id !== $user->id
         ) {
             throw new ModelNotFoundException();
         }
