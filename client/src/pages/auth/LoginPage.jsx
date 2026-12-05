@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import Button from "../../components/ui/Button";
@@ -25,23 +25,23 @@ export default function LoginPage() {
     });
 
     const onSubmit = async (data) => {
-    try {
-        const response = await login(data);
+        try {
+            const response = await login(data);
 
-        loginUser({
-            user: response.data.user,
-            token: response.data.token,
-        });
+            loginUser({
+                user: response.data.user,
+                token: response.data.token,
+            });
 
-        toast.success(response.message);
+            toast.success(response.message);
 
-        navigate("/dashboard");
-    } catch (error) {
-        toast.error(
-            error.response?.data?.message || "Login failed."
-        );
-    }
-};
+            navigate("/dashboard");
+        } catch (error) {
+            toast.error(
+                error.response?.data?.message || "Login failed."
+            );
+        }
+    };
 
     return (
         <section>
@@ -101,6 +101,35 @@ export default function LoginPage() {
                     Sign In
                 </Button>
             </form>
+
+            <div className="mt-6 space-y-3 text-center text-sm">
+                <Link
+                    to="/auth/forgot-password"
+                    className="block font-medium text-violet-600 hover:text-violet-700"
+                >
+                    Forgot your password?
+                </Link>
+
+                <p className="text-gray-600">
+                    Don't have an account?{" "}
+                    <Link
+                        to="/auth/register"
+                        className="font-medium text-violet-600 hover:text-violet-700"
+                    >
+                        Create an account
+                    </Link>
+                </p>
+
+                <p className="text-gray-600">
+                    Need to verify your email?{" "}
+                    <Link
+                        to="/auth/verify-email"
+                        className="font-medium text-violet-600 hover:text-violet-700"
+                    >
+                        Verify Email
+                    </Link>
+                </p>
+            </div>
         </section>
     );
 }
