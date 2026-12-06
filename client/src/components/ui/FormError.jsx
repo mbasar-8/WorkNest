@@ -1,11 +1,30 @@
-export default function FormError({ message }) {
+import { AlertCircle } from "lucide-react";
+
+export default function FormError({
+    message,
+    className = "",
+}) {
     if (!message) {
         return null;
     }
 
     return (
-        <p className="mt-1 text-sm text-red-600">
-            {message}
+        <p
+            role="alert"
+            aria-live="polite"
+            className={`
+                mt-1.5 flex items-start gap-1.5
+                text-xs font-medium text-danger
+                ${className}
+            `}
+        >
+            <AlertCircle
+                size={14}
+                className="mt-0.5 shrink-0"
+                aria-hidden="true"
+            />
+
+            <span>{message}</span>
         </p>
     );
 }
