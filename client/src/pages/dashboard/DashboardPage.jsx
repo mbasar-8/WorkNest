@@ -1,3 +1,4 @@
+import { useAuth } from "../../contexts/AuthContext";
 import { useEffect, useState } from "react";
 import { getDashboard } from "../../api/dashboard";
 import {
@@ -13,6 +14,7 @@ import {
 import StatCard from "../../components/dashboard/StatCard";
 
 export default function DashboardPage() {
+    const { user } = useAuth();
     const [dashboard, setDashboard] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -54,12 +56,16 @@ export default function DashboardPage() {
     return (
         <>
             <div className="mb-8">
-                <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-                    Dashboard
+                <p className="text-sm font-medium text-violet-600">
+                    Welcome back 👋
+                </p>
+
+                <h1 className="mt-1 text-3xl font-bold tracking-tight text-gray-900">
+                    {user?.name}
                 </h1>
 
                 <p className="mt-2 text-gray-500">
-                    Overview of your workspaces, projects and tasks.
+                    Here's what's happening in your workspace today.
                 </p>
             </div>
 

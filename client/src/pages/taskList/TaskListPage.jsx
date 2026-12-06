@@ -403,7 +403,7 @@ export default function TaskListListPage() {
                 onClose={() => setDeletingTaskList(null)}
                 onConfirm={handleDelete}
             />
-            <div className="space-y-6">
+            <div className="w-max min-w-full space-y-6">
                 <div className="space-y-4">
                     <Link
                         to={`/workspaces/${workspaceSlug}/projects`}
@@ -457,52 +457,56 @@ export default function TaskListListPage() {
                             collisionDetection={closestCenter}
                             onDragEnd={handleDragEnd}
                         >
-                            <div className="flex gap-6 overflow-x-auto pb-2">
-                                {taskLists.map((taskList) => {
-                                    const tasks =
-                                        tasksByList[taskList.id] ?? [];
+                            <div className="rounded-2xl bg-gray-100 p-5">
+                                <div className="overflow-x-auto pb-2">
+                                    <div className="flex w-max gap-6">
+                                        {taskLists.map((taskList) => {
+                                            const tasks =
+                                                tasksByList[taskList.id] ?? [];
 
-                                    return (
-                                        <div
-                                            key={taskList.id}
-                                            className="w-80 flex-shrink-0"
-                                        >
-                                            <TaskListColumn
-                                                workspaceSlug={workspaceSlug}
-                                                projectSlug={projectSlug}
-                                                taskList={taskList}
-                                                tasksCount={tasks.length}
-                                                onDelete={setDeletingTaskList}
-                                                onAddTask={handleOpenCreateTask}
-                                            >
-                                                {tasks.length === 0 ? (
-                                                    <TaskEmptyState />
-                                                ) : (
-                                                    <SortableContext
-                                                        items={tasks.map((task) => task.id)}
-                                                        strategy={verticalListSortingStrategy}
+                                            return (
+                                                <div
+                                                    key={taskList.id}
+                                                    className="w-80 flex-shrink-0"
+                                                >
+                                                    <TaskListColumn
+                                                        workspaceSlug={workspaceSlug}
+                                                        projectSlug={projectSlug}
+                                                        taskList={taskList}
+                                                        tasksCount={tasks.length}
+                                                        onDelete={setDeletingTaskList}
+                                                        onAddTask={handleOpenCreateTask}
                                                     >
-                                                        <div className="space-y-3">
-                                                            {tasks.map((task) => (
-                                                                <TaskCard
-                                                                    key={task.id}
-                                                                    task={task}
-                                                                    onEdit={(task) =>
-                                                                        handleOpenEditTask(taskList, task)
-                                                                    }
-                                                                    onMove={handleOpenMoveTask}
-                                                                    onDelete={(task) =>
-                                                                        handleDeleteTask(task)
-                                                                    }
-                                                                />
-                                                            ))}
-                                                        </div>
-                                                    </SortableContext>
-                                                )}
-                                            </TaskListColumn>
-                                        </div>
-                                    );
-                                })}
+                                                        {tasks.length === 0 ? (
+                                                            <TaskEmptyState />
+                                                        ) : (
+                                                            <SortableContext
+                                                                items={tasks.map((task) => task.id)}
+                                                                strategy={verticalListSortingStrategy}
+                                                            >
+                                                                <div className="space-y-3">
+                                                                    {tasks.map((task) => (
+                                                                        <TaskCard
+                                                                            key={task.id}
+                                                                            task={task}
+                                                                            onEdit={(task) =>
+                                                                                handleOpenEditTask(taskList, task)
+                                                                            }
+                                                                            onMove={handleOpenMoveTask}
+                                                                            onDelete={(task) =>
+                                                                                handleDeleteTask(task)
+                                                                            }
+                                                                        />
+                                                                    ))}
+                                                                </div>
+                                                            </SortableContext>
+                                                        )}
+                                                    </TaskListColumn>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
                             </div>
                         </DndContext>
 
