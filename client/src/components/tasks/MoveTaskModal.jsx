@@ -1,3 +1,8 @@
+import Modal from "../ui/Modal";
+import Button from "../ui/Button";
+import Label from "../ui/Label";
+import Select from "../ui/Select";
+
 export default function MoveTaskModal({
     task,
     taskLists,
@@ -8,80 +13,67 @@ export default function MoveTaskModal({
     isSubmitting = false,
 }) {
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-                <div className="mb-6 flex items-center justify-between">
-                    <h2 className="text-xl font-semibold text-gray-900">
-                        Move Task
-                    </h2>
+        <Modal
+            title="Move Task"
+            onClose={onClose}
+        >
+            <div className="space-y-6">
+                <div>
+                    <p className="text-sm text-gray-500">
+                        Task
+                    </p>
 
+                    <p className="mt-1 text-base font-semibold text-gray-900">
+                        {task?.title}
+                    </p>
+                </div>
+
+                <div>
+                    <Label htmlFor="task-list">
+                        Move To
+                    </Label>
+
+                    <Select
+                        id="task-list"
+                        value={selectedTaskListId}
+                        onChange={(e) =>
+                            setSelectedTaskListId(
+                                Number(e.target.value)
+                            )
+                        }
+                    >
+                        {taskLists.map((list) => (
+                            <option
+                                key={list.id}
+                                value={list.id}
+                            >
+                                {list.name}
+                            </option>
+                        ))}
+                    </Select>
+                </div>
+
+                <div className="flex justify-end gap-3 border-t border-gray-200 pt-5">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-2xl leading-none text-gray-400 transition hover:text-gray-600"
+                        className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                     >
-                        &times;
+                        Cancel
                     </button>
-                </div>
 
-                <div className="space-y-5">
-                    <div>
-                        <p className="text-sm text-gray-500">
-                            Task
-                        </p>
-
-                        <p className="mt-1 font-medium text-gray-900">
-                            {task?.title}
-                        </p>
-                    </div>
-
-                    <div>
-                        <label className="mb-2 block text-sm font-medium text-gray-700">
-                            Move To
-                        </label>
-
-                        <select
-                            value={selectedTaskListId}
-                            onChange={(e) =>
-                                setSelectedTaskListId(
-                                    Number(e.target.value)
-                                )
-                            }
-                            className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                        >
-                            {taskLists.map((list) => (
-                                <option
-                                    key={list.id}
-                                    value={list.id}
-                                >
-                                    {list.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="flex justify-end gap-3 pt-2">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-100"
-                        >
-                            Cancel
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={onMove}
-                            disabled={isSubmitting}
-                            className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                            {isSubmitting
-                                ? "Moving..."
-                                : "Move"}
-                        </button>
-                    </div>
+                    <Button
+                        type="button"
+                        onClick={onMove}
+                        disabled={isSubmitting}
+                        className="w-auto px-5"
+                    >
+                        {isSubmitting
+                            ? "Moving..."
+                            : "Move Task"}
+                    </Button>
                 </div>
             </div>
-        </div>
+        </Modal>
     );
 }

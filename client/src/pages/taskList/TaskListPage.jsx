@@ -29,6 +29,7 @@ import TaskEmptyState from "../../components/tasks/TaskEmptyState";
 import TaskModal from "../../components/tasks/TaskModal";
 import MoveTaskModal from "../../components/tasks/MoveTaskModal";
 import DeleteTaskListDialog from "../../components/taskList/DeleteTaskListDialog";
+import DeleteTaskDialog from "../../components/tasks/DeleteTaskDialog";
 
 import {
     DndContext,
@@ -82,6 +83,15 @@ export default function TaskListListPage() {
         useState(null);
 
     const [isMovingTask, setIsMovingTask] =
+        useState(false);
+
+    const [taskToDelete, setTaskToDelete] =
+        useState(null);
+
+    const [isDeleteTaskDialogOpen, setIsDeleteTaskDialogOpen] =
+        useState(false);
+
+    const [isDeletingTask, setIsDeletingTask] =
         useState(false);
 
     const sensors = useSensors(
@@ -284,19 +294,29 @@ export default function TaskListListPage() {
         setSelectedMoveTaskListId(null);
     };
 
-    const handleDeleteTask = async (task) => {
-        const confirmed = window.confirm(
-            `Are you sure you want to delete "${task.title}"?`
-        );
+    const handleDeleteTask = (task) => {
+        setTaskToDelete(task);
+        setIsDeleteTaskDialogOpen(true);
+    };
 
-        if (!confirmed) {
+    const handleCloseDeleteTaskDialog = () => {
+        setTaskToDelete(null);
+        setIsDeleteTaskDialogOpen(false);
+    };
+
+    const handleConfirmDeleteTask = async () => {
+        if (!taskToDelete) {
             return;
         }
 
+        setIsDeletingTask(true);
+
         try {
-            await deleteTask(task.id);
+            await deleteTask(taskToDelete.id);
 
             toast.success("Task deleted successfully.");
+
+            handleCloseDeleteTaskDialog();
 
             await refreshBoard(currentPage);
         } catch (error) {
@@ -304,6 +324,8 @@ export default function TaskListListPage() {
                 error.response?.data?.message ||
                 "Failed to delete task."
             );
+        } finally {
+            setIsDeletingTask(false);
         }
     };
 
@@ -521,6 +543,14 @@ export default function TaskListListPage() {
                     </>
                 )}
             </div >
+
+            <DeleteTaskDialog
+                open={isDeleteTaskDialogOpen}
+                task={taskToDelete}
+                loading={isDeletingTask}
+                onClose={handleCloseDeleteTaskDialog}
+                onConfirm={handleConfirmDeleteTask}
+            />
 
             {isTaskModalOpen && (
                 <TaskModal

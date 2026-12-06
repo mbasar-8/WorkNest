@@ -1,5 +1,12 @@
 import { useForm } from "react-hook-form";
 
+import Button from "../ui/Button";
+import Input from "../ui/Input";
+import Label from "../ui/Label";
+import Textarea from "../ui/Textarea";
+import Select from "../ui/Select";
+import FormError from "../ui/FormError";
+
 export default function TaskForm({
     initialValues = {},
     onSubmit,
@@ -27,15 +34,16 @@ export default function TaskForm({
     return (
         <form
             onSubmit={handleSubmit(onSubmit)}
-            className="space-y-5"
+            className="space-y-6"
         >
             <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <Label htmlFor="title">
                     Title
-                </label>
+                </Label>
 
-                <input
-                    type="text"
+                <Input
+                    id="title"
+                    placeholder="Enter task title"
                     {...register("title", {
                         required: "Title is required.",
                         maxLength: {
@@ -44,84 +52,93 @@ export default function TaskForm({
                                 "Title cannot exceed 255 characters.",
                         },
                     })}
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-                    placeholder="Enter task title"
                 />
 
                 {errors.title && (
-                    <p className="mt-1 text-sm text-red-600">
+                    <FormError>
                         {errors.title.message}
-                    </p>
+                    </FormError>
                 )}
             </div>
 
             <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
+                <Label htmlFor="description">
                     Description
-                </label>
+                </Label>
 
-                <textarea
+                <Textarea
+                    id="description"
                     rows={4}
-                    {...register("description")}
-                    className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                     placeholder="Task description (optional)"
+                    {...register("description")}
                 />
             </div>
 
-                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                    <Label htmlFor="priority">
                         Priority
-                    </label>
+                    </Label>
 
-                    <select
+                    <Select
+                        id="priority"
                         {...register("priority")}
-                        className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                     >
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
-                        <option value="urgent">Urgent</option>
-                    </select>
+                        <option value="low">
+                            Low
+                        </option>
+
+                        <option value="medium">
+                            Medium
+                        </option>
+
+                        <option value="high">
+                            High
+                        </option>
+
+                        <option value="urgent">
+                            Urgent
+                        </option>
+                    </Select>
                 </div>
 
                 <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                    <Label htmlFor="due_date">
                         Due Date
-                    </label>
+                    </Label>
 
-                    <input
+                    <Input
+                        id="due_date"
                         type="date"
                         {...register("due_date")}
-                        className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                     />
 
                     {errors.due_date && (
-                        <p className="mt-1 text-sm text-red-600">
+                        <FormError>
                             {errors.due_date.message}
-                        </p>
+                        </FormError>
                     )}
                 </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2">
+            <div className="flex justify-end gap-3 border-t border-gray-200 pt-5">
                 <button
                     type="button"
                     onClick={onCancel}
-                    className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-100"
+                    className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                 >
                     {cancelText}
                 </button>
 
-                <button
+                <Button
                     type="submit"
                     disabled={isSubmitting}
-                    className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-auto px-5"
                 >
                     {isSubmitting
                         ? "Saving..."
                         : submitText}
-                </button>
+                </Button>
             </div>
         </form>
     );
