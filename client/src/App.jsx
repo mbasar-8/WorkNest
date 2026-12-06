@@ -1,22 +1,22 @@
-import { Routes, Route } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 
 import AuthLayout from "./layouts/AuthLayout";
 import DashboardLayout from "./layouts/DashboardLayout";
+
+import ProtectedRoute from "./components/routes/ProtectedRoute";
+import GuestRoute from "./components/routes/GuestRoute";
 
 import HomePage from "./pages/HomePage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
-
 import VerifyEmailPage from "./pages/auth/VerifyEmailPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 
 import DashboardPage from "./pages/dashboard/DashboardPage";
-
-import ProtectedRoute from "./components/routes/ProtectedRoute";
-import GuestRoute from "./components/routes/GuestRoute";
+import ProfilePage from "./pages/profile/ProfilePage";
 
 import WorkspaceListPage from "./pages/workspace/WorkspaceListPage";
 import CreateWorkspacePage from "./pages/workspace/CreateWorkspacePage";
@@ -30,13 +30,13 @@ import TaskListListPage from "./pages/taskList/TaskListPage";
 import CreateTaskListPage from "./pages/taskList/CreateTaskListPage";
 import EditTaskListPage from "./pages/taskList/EditTaskListPage";
 
-import ProfilePage from "./pages/profile/ProfilePage";
-
 export default function App() {
     return (
         <Routes>
+            {/* Public routes */}
             <Route path="/" element={<HomePage />} />
 
+            {/* Guest routes */}
             <Route
                 path="/auth"
                 element={
@@ -48,10 +48,17 @@ export default function App() {
                 <Route path="login" element={<LoginPage />} />
                 <Route path="register" element={<RegisterPage />} />
                 <Route path="verify-email" element={<VerifyEmailPage />} />
-                <Route path="forgot-password" element={<ForgotPasswordPage />} />
-                <Route path="reset-password" element={<ResetPasswordPage />} />
+                <Route
+                    path="forgot-password"
+                    element={<ForgotPasswordPage />}
+                />
+                <Route
+                    path="reset-password"
+                    element={<ResetPasswordPage />}
+                />
             </Route>
 
+            {/* Protected application routes */}
             <Route
                 element={
                     <ProtectedRoute>
@@ -59,64 +66,54 @@ export default function App() {
                     </ProtectedRoute>
                 }
             >
-                <Route
-                    path="/dashboard"
-                    element={<DashboardPage />}
-                />
+                <Route path="/dashboard" element={<DashboardPage />} />
 
-                <Route
-                    path="/profile"
-                    element={<ProfilePage />}
-                />
+                <Route path="/profile" element={<ProfilePage />} />
 
+                {/* Workspaces */}
                 <Route
                     path="/workspaces"
                     element={<WorkspaceListPage />}
                 />
-
                 <Route
                     path="/workspaces/create"
                     element={<CreateWorkspacePage />}
                 />
-
                 <Route
                     path="/workspaces/:slug/edit"
                     element={<EditWorkspacePage />}
                 />
 
+                {/* Projects */}
                 <Route
                     path="/workspaces/:workspaceSlug/projects"
                     element={<ProjectListPage />}
                 />
-
                 <Route
                     path="/workspaces/:workspaceSlug/projects/create"
                     element={<CreateProjectPage />}
                 />
-
                 <Route
                     path="/workspaces/:workspaceSlug/projects/:projectSlug/edit"
                     element={<EditProjectPage />}
                 />
 
-                {/* Task Lists */}
-
+                {/* Task lists */}
                 <Route
                     path="/workspaces/:workspaceSlug/projects/:projectSlug/task-lists"
                     element={<TaskListListPage />}
                 />
-
                 <Route
                     path="/workspaces/:workspaceSlug/projects/:projectSlug/task-lists/create"
                     element={<CreateTaskListPage />}
                 />
-
                 <Route
                     path="/workspaces/:workspaceSlug/projects/:projectSlug/task-lists/:taskListId/edit"
                     element={<EditTaskListPage />}
                 />
             </Route>
 
+            {/* Not found */}
             <Route path="*" element={<NotFoundPage />} />
         </Routes>
     );
