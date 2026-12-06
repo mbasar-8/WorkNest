@@ -1,5 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link } from "react-router-dom";
 
 import { workspaceSchema } from "../../schemas/workspace/workspaceSchema";
 
@@ -7,48 +8,43 @@ import Button from "../ui/Button";
 import Input from "../ui/Input";
 import Label from "../ui/Label";
 import Textarea from "../ui/Textarea";
-
-import { Link } from "react-router-dom";
+import FormError from "../ui/FormError";
 
 export default function WorkspaceForm({
     mode = "create",
     initialData = {},
     onSubmit,
 }) {
-
     const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-} = useForm({
-    resolver: zodResolver(workspaceSchema),
-    defaultValues: {
-        name: initialData.name ?? "",
-        description: initialData.description ?? "",
-    },
-});
+        register,
+        handleSubmit,
+        formState: { errors, isSubmitting },
+    } = useForm({
+        resolver: zodResolver(workspaceSchema),
+        defaultValues: {
+            name: initialData.name ?? "",
+            description: initialData.description ?? "",
+        },
+    });
+
     return (
         <form
-    onSubmit={handleSubmit(onSubmit)}
-    className="space-y-6"
->
+            onSubmit={handleSubmit(onSubmit)}
+            className="space-y-6"
+        >
             <div>
                 <Label htmlFor="name">
                     Workspace Name
                 </Label>
 
                 <Input
-    id="name"
-    type="text"
-    placeholder="Enter workspace name"
-    {...register("name")}
-/>
+                    id="name"
+                    type="text"
+                    placeholder="Enter workspace name"
+                    {...register("name")}
+                />
 
-{errors.name && (
-    <p className="mt-1 text-sm text-red-600">
-        {errors.name.message}
-    </p>
-)}
+                <FormError message={errors.name?.message} />
             </div>
 
             <div>
@@ -57,38 +53,35 @@ export default function WorkspaceForm({
                 </Label>
 
                 <Textarea
-    id="description"
-    rows={4}
-    placeholder="Enter workspace description"
-    {...register("description")}
-/>
+                    id="description"
+                    rows={4}
+                    placeholder="Enter workspace description"
+                    {...register("description")}
+                />
 
-{errors.description && (
-    <p className="mt-1 text-sm text-red-600">
-        {errors.description.message}
-    </p>
-)}
+                <FormError message={errors.description?.message} />
             </div>
 
-            <div className="flex justify-end gap-3">
-    <Link
-        to="/workspaces"
-        className="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 transition hover:bg-gray-100"
-    >
-        Cancel
-    </Link>
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <Link
+                    to="/workspaces"
+                    className="rounded-xl border border-gray-300 px-5 py-3 text-center text-sm font-medium text-gray-700 transition duration-200 hover:bg-gray-100"
+                >
+                    Cancel
+                </Link>
 
-    <Button
-        type="submit"
-        disabled={isSubmitting}
-    >
-        {isSubmitting
-            ? "Saving..."
-            : mode === "create"
-                ? "Create Workspace"
-                : "Update Workspace"}
-    </Button>
-</div>
+                <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="sm:w-auto"
+                >
+                    {isSubmitting
+                        ? "Saving..."
+                        : mode === "create"
+                            ? "Create Workspace"
+                            : "Update Workspace"}
+                </Button>
+            </div>
         </form>
     );
 }
