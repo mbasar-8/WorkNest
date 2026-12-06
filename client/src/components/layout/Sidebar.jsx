@@ -2,7 +2,6 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
     LayoutDashboard,
     BriefcaseBusiness,
-    ListTodo,
     User,
     LogOut,
 } from "lucide-react";
@@ -23,11 +22,6 @@ const menuItems = [
         icon: BriefcaseBusiness,
     },
     {
-        name: "Tasks",
-        path: "/tasks",
-        icon: ListTodo,
-    },
-    {
         name: "Profile",
         path: "/profile",
         icon: User,
@@ -37,8 +31,6 @@ const menuItems = [
 export default function Sidebar() {
     const navigate = useNavigate();
     const { logout } = useAuth();
-
-    const currentYear = new Date().getFullYear();
 
     const handleLogout = async () => {
         try {
