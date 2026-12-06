@@ -10,7 +10,7 @@ import {
 import toast from "react-hot-toast";
 
 import { logout as logoutApi } from "../../api/auth";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 
 const menuItems = [
     {

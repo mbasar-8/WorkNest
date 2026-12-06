@@ -12,7 +12,7 @@ import FormError from "../../components/ui/FormError";
 
 import { loginSchema } from "../../schemas/auth/loginSchema";
 import { login } from "../../api/auth";
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 
 export default function LoginPage() {
     const navigate = useNavigate();

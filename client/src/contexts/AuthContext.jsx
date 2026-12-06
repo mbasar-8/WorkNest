@@ -2,8 +2,6 @@ import { useState } from "react";
 
 import AuthContext from "./AuthContextStore";
 
-export { useAuth } from "./useAuth";
-
 function getStoredUser() {
     try {
         const storedUser = localStorage.getItem("user");

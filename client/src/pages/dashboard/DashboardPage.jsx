@@ -1,4 +1,4 @@
-import { useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/useAuth";
 import { useEffect, useState } from "react";
 import { getDashboard } from "../../api/dashboard";
 import {
