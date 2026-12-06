@@ -9,6 +9,7 @@ import Label from "../ui/Label";
 import Textarea from "../ui/Textarea";
 import Select from "../ui/Select";
 import ColorInput from "../ui/ColorInput";
+import FormError from "../ui/FormError";
 
 import { projectSchema } from "../../schemas/project/projectSchema";
 
@@ -66,7 +67,7 @@ export default function ProjectForm({
     return (
         <form
             onSubmit={handleSubmit(submitHandler)}
-            className="space-y-5"
+            className="space-y-6"
         >
             <div>
                 <Label htmlFor="name">
@@ -79,11 +80,9 @@ export default function ProjectForm({
                     {...register("name")}
                 />
 
-                {errors.name && (
-                    <p className="mt-1 text-sm text-red-600">
-                        {errors.name.message}
-                    </p>
-                )}
+                <FormError
+                    message={errors.name?.message}
+                />
             </div>
 
             <div>
@@ -98,11 +97,9 @@ export default function ProjectForm({
                     {...register("description")}
                 />
 
-                {errors.description && (
-                    <p className="mt-1 text-sm text-red-600">
-                        {errors.description.message}
-                    </p>
-                )}
+                <FormError
+                    message={errors.description?.message}
+                />
             </div>
 
             <div>
@@ -115,11 +112,9 @@ export default function ProjectForm({
                     {...register("color")}
                 />
 
-                {errors.color && (
-                    <p className="mt-1 text-sm text-red-600">
-                        {errors.color.message}
-                    </p>
-                )}
+                <FormError
+                    message={errors.color?.message}
+                />
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
@@ -134,11 +129,9 @@ export default function ProjectForm({
                         {...register("start_date")}
                     />
 
-                    {errors.start_date && (
-                        <p className="mt-1 text-sm text-red-600">
-                            {errors.start_date.message}
-                        </p>
-                    )}
+                    <FormError
+                        message={errors.start_date?.message}
+                    />
                 </div>
 
                 <div>
@@ -152,11 +145,9 @@ export default function ProjectForm({
                         {...register("due_date")}
                     />
 
-                    {errors.due_date && (
-                        <p className="mt-1 text-sm text-red-600">
-                            {errors.due_date.message}
-                        </p>
-                    )}
+                    <FormError
+                        message={errors.due_date?.message}
+                    />
                 </div>
             </div>
 
@@ -179,18 +170,16 @@ export default function ProjectForm({
                         </option>
                     </Select>
 
-                    {errors.status && (
-                        <p className="mt-1 text-sm text-red-600">
-                            {errors.status.message}
-                        </p>
-                    )}
+                    <FormError
+                        message={errors.status?.message}
+                    />
                 </div>
             )}
 
-            <div className="flex justify-end gap-3 border-t border-gray-100 pt-5">
+            <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:justify-end">
                 <Link
                     to={`/workspaces/${workspaceSlug}/projects`}
-                    className="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    className="rounded-xl border border-gray-300 px-5 py-3 text-center text-sm font-medium text-gray-700 transition hover:bg-gray-100"
                 >
                     Cancel
                 </Link>
@@ -198,6 +187,7 @@ export default function ProjectForm({
                 <Button
                     type="submit"
                     disabled={isSubmitting}
+                    className="sm:w-auto"
                 >
                     {isSubmitting
                         ? "Saving..."

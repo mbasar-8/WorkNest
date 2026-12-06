@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
@@ -25,7 +24,7 @@ export default function CreateProjectPage() {
             navigate(`/workspaces/${workspaceSlug}/projects`);
         } catch (error) {
             toast.error(
-                error.response?.data?.message ||
+                error.response?.data?.message ??
                 "Failed to create project."
             );
         } finally {
@@ -34,22 +33,22 @@ export default function CreateProjectPage() {
     };
 
     return (
-        <div className="mx-auto max-w-3xl space-y-6">
+        <div className="mx-auto max-w-3xl space-y-8">
             <Link
                 to={`/workspaces/${workspaceSlug}/projects`}
-                className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-indigo-600"
+                className="inline-flex items-center gap-2 text-sm font-medium text-violet-600 transition hover:text-violet-700"
             >
-                <ArrowLeft size={17} />
+                <ArrowLeft size={18} />
                 Back to Projects
             </Link>
 
             <div>
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="text-3xl font-bold tracking-tight text-gray-900">
                     Create Project
                 </h1>
 
-                <p className="mt-1 text-sm text-gray-500">
-                    Create a new project in this workspace.
+                <p className="mt-2 text-gray-500">
+                    Create a new project inside this workspace.
                 </p>
             </div>
 
