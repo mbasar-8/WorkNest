@@ -1,4 +1,5 @@
 import Modal from "../ui/Modal";
+import Button from "../ui/Button";
 
 export default function DeleteProjectDialog({
     open,
@@ -16,41 +17,44 @@ export default function DeleteProjectDialog({
             title="Delete Project"
             onClose={onClose}
         >
-            <div className="space-y-4">
+            <div className="space-y-5">
                 <p className="text-sm leading-6 text-gray-600">
                     Are you sure you want to delete{" "}
                     <span className="font-semibold text-gray-900">
-                        "{project.name}"
+                        {project.name}
                     </span>
                     ?
                 </p>
 
-                <p className="text-sm text-red-600">
-                    This action will permanently delete the
-                    project along with all related task lists
-                    and tasks.
-                </p>
+                <div className="rounded-xl border border-red-100 bg-red-50 p-4">
+                    <p className="text-sm leading-6 text-red-700">
+                        This action will permanently delete the project along
+                        with all related task lists and tasks. This cannot be
+                        undone.
+                    </p>
+                </div>
 
-                <div className="flex justify-end gap-3 border-t border-gray-100 pt-5">
-                    <button
+                <div className="flex flex-col-reverse gap-2 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
+                    <Button
                         type="button"
-                        onClick={onClose}
+                        variant="secondary"
+                        fullWidth={false}
                         disabled={loading}
-                        className="rounded-xl border border-gray-300 px-4 py-2 font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        onClick={onClose}
                     >
                         Cancel
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
                         type="button"
-                        onClick={onConfirm}
+                        variant="danger"
+                        fullWidth={false}
+                        loading={loading}
                         disabled={loading}
-                        className="rounded-xl bg-red-600 px-4 py-2 font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        onClick={onConfirm}
                     >
-                        {loading
-                            ? "Deleting..."
-                            : "Delete Project"}
-                    </button>
+                        Delete Project
+                    </Button>
                 </div>
             </div>
         </Modal>

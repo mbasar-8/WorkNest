@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import { toast } from "react-hot-toast";
 
 import Card from "../../components/ui/Card";
+import Button from "../../components/ui/Button";
 import ProjectForm from "../../components/project/ProjectForm";
 import ProjectSkeleton from "../../components/project/ProjectSkeleton";
 
@@ -14,15 +15,20 @@ export default function EditProjectPage() {
     const navigate = useNavigate();
 
     const [project, setProject] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [loadedKey, setLoadedKey] = useState(null);
+    const [loadError, setLoadError] = useState("");
+    const [retryKey, setRetryKey] = useState(0);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const requestKey = `${workspaceSlug}:${projectSlug}:${retryKey}`;
+    const loading = loadedKey !== requestKey;
 
     useEffect(() => {
         let isMounted = true;
 
         const fetchProject = async () => {
             try {
-                setLoading(true);
+                setLoadError("");
 
                 const response = await getProject(
                     workspaceSlug,
@@ -34,14 +40,18 @@ export default function EditProjectPage() {
                 }
             } catch (error) {
                 if (isMounted) {
-                    toast.error(
+                    setProject(null);
+
+                    const message =
                         error.response?.data?.message ??
-                        "Failed to load project."
-                    );
+                        "Failed to load project.";
+
+                    setLoadError(message);
+                    toast.error(message);
                 }
             } finally {
                 if (isMounted) {
-                    setLoading(false);
+                    setLoadedKey(requestKey);
                 }
             }
         };
@@ -51,17 +61,13 @@ export default function EditProjectPage() {
         return () => {
             isMounted = false;
         };
-    }, [workspaceSlug, projectSlug]);
+    }, [workspaceSlug, projectSlug, retryKey, requestKey]);
 
     const handleSubmit = async (data) => {
         try {
             setIsSubmitting(true);
 
-            await updateProject(
-                workspaceSlug,
-                projectSlug,
-                data
-            );
+            await updateProject(workspaceSlug, projectSlug, data);
 
             toast.success("Project updated successfully.");
 
@@ -77,29 +83,67 @@ export default function EditProjectPage() {
     };
 
     return (
-        <div className="mx-auto max-w-3xl space-y-8">
+        <div className="mx-auto max-w-3xl space-y-7">
             <Link
                 to={`/workspaces/${workspaceSlug}/projects`}
-                className="inline-flex items-center gap-2 text-sm font-medium text-violet-600 transition hover:text-violet-700"
+                className="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 transition hover:text-indigo-700"
             >
-                <ArrowLeft size={18} />
+                <ArrowLeft size={17} />
                 Back to Projects
             </Link>
 
             <div>
-                <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+                <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
                     Edit Project
                 </h1>
 
-                <p className="mt-2 text-gray-500">
-                    Update your project information.
+                <p className="mt-2 text-sm leading-6 text-gray-500">
+                    Update your project information and settings.
                 </p>
             </div>
 
             {loading ? (
                 <ProjectSkeleton />
+            ) : loadError ? (
+                <Card padding="lg">
+                    <div className="flex flex-col items-center py-8 text-center">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+                            <RefreshCw size={22} />
+                        </div>
+
+                        <h2 className="mt-4 text-lg font-semibold text-gray-900">
+                            Unable to load project
+                        </h2>
+
+                        <p className="mt-2 text-sm text-gray-500">
+                            {loadError}
+                        </p>
+
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            fullWidth={false}
+                            className="mt-5"
+                            onClick={() =>
+                                setRetryKey((current) => current + 1)
+                            }
+                        >
+                            Try Again
+                        </Button>
+                    </div>
+                </Card>
             ) : project ? (
-                <Card>
+                <Card padding="lg">
+                    <div className="mb-6 border-b border-gray-100 pb-5">
+                        <h2 className="text-base font-semibold text-gray-900">
+                            Project Details
+                        </h2>
+
+                        <p className="mt-1 text-sm text-gray-500">
+                            Make changes to your project information.
+                        </p>
+                    </div>
+
                     <ProjectForm
                         initialData={project}
                         onSubmit={handleSubmit}
@@ -107,8 +151,8 @@ export default function EditProjectPage() {
                     />
                 </Card>
             ) : (
-                <Card>
-                    <p className="text-center text-sm text-gray-500">
+                <Card padding="lg">
+                    <p className="py-8 text-center text-sm text-gray-500">
                         Project could not be loaded.
                     </p>
                 </Card>

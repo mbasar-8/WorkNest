@@ -6,49 +6,67 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import Card from "../ui/Card";
+import Button from "../ui/Button";
+
+function formatDate(date) {
+    if (!date) {
+        return null;
+    }
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+        return null;
+    }
+
+    return parsedDate.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+    });
+}
+
 export default function ProjectCard({
     project,
     workspaceSlug,
     onDelete,
 }) {
-    const formatDate = (date) => {
-        if (!date) {
-            return null;
-        }
+    const startDate = formatDate(project.start_date);
+    const dueDate = formatDate(project.due_date);
 
-        return new Date(date).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-        });
-    };
+    const isActive = project.status === "active";
 
     return (
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
-            <div className="flex items-start justify-between">
+        <Card
+            padding="lg"
+            shadow="sm"
+            variant="default"
+        >
+            <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                    <div
-                        className="h-12 w-2 shrink-0 rounded-full"
+                    <span
+                        className="h-11 w-1.5 shrink-0 rounded-full"
                         style={{
-                            backgroundColor:
-                                project.color ?? "#8b5cf6",
+                            backgroundColor: project.color || "#6366f1",
                         }}
+                        aria-hidden="true"
                     />
 
                     <div className="min-w-0">
-                        <h2 className="truncate text-xl font-semibold text-gray-900">
+                        <h2 className="truncate text-base font-semibold text-gray-900">
                             {project.name}
                         </h2>
 
-                        <p className="mt-1 truncate text-sm text-gray-500">
+                        <p className="mt-1 truncate text-xs text-gray-500">
                             {project.slug}
                         </p>
                     </div>
                 </div>
 
                 <span
-                    className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${project.status === "active"
-                            ? "bg-green-100 text-green-700"
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${isActive
+                            ? "bg-emerald-50 text-emerald-700"
                             : "bg-gray-100 text-gray-600"
                         }`}
                 >
@@ -56,59 +74,68 @@ export default function ProjectCard({
                 </span>
             </div>
 
-            <p className="mt-5 min-h-12 text-sm leading-6 text-gray-600">
-                {project.description ||
-                    "No description provided."}
+            <p className="mt-5 min-h-[4.5rem] text-sm leading-6 text-gray-600">
+                {project.description || "No description provided."}
             </p>
 
-            <div className="mt-6 space-y-2 text-sm text-gray-500">
-                {project.start_date && (
-                    <div className="flex items-center gap-2">
-                        <CalendarDays size={16} />
+            {(startDate || dueDate) && (
+                <div className="mt-5 space-y-2 rounded-xl bg-gray-50 p-3">
+                    {startDate && (
+                        <div className="flex items-center gap-2 text-xs text-gray-600">
+                            <CalendarDays size={15} className="text-gray-400" />
+                            <span>
+                                <span className="font-medium text-gray-700">
+                                    Starts:
+                                </span>{" "}
+                                {startDate}
+                            </span>
+                        </div>
+                    )}
 
-                        <span>
-                            Start: {formatDate(project.start_date)}
-                        </span>
-                    </div>
-                )}
+                    {dueDate && (
+                        <div className="flex items-center gap-2 text-xs text-gray-600">
+                            <CalendarDays size={15} className="text-gray-400" />
+                            <span>
+                                <span className="font-medium text-gray-700">
+                                    Due:
+                                </span>{" "}
+                                {dueDate}
+                            </span>
+                        </div>
+                    )}
+                </div>
+            )}
 
-                {project.due_date && (
-                    <div className="flex items-center gap-2">
-                        <CalendarDays size={16} />
-
-                        <span>
-                            Due: {formatDate(project.due_date)}
-                        </span>
-                    </div>
-                )}
-            </div>
-
-            <div className="mt-6 flex flex-wrap justify-end gap-2 border-t border-gray-100 pt-5">
+            <div className="mt-5 flex flex-wrap gap-2 border-t border-gray-100 pt-5">
                 <Link
                     to={`/workspaces/${workspaceSlug}/projects/${project.slug}/task-lists`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-700"
+                    className="inline-flex min-h-9 flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
                 >
-                    <FolderOpen size={16} />
+                    <FolderOpen size={15} />
                     Task Lists
                 </Link>
 
                 <Link
                     to={`/workspaces/${workspaceSlug}/projects/${project.slug}/edit`}
-                    className="inline-flex items-center gap-2 rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100"
+                    aria-label={`Edit ${project.name}`}
+                    className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
                 >
-                    <Pencil size={16} />
+                    <Pencil size={15} />
                     Edit
                 </Link>
 
-                <button
+                <Button
                     type="button"
+                    variant="danger"
+                    size="sm"
+                    fullWidth={false}
                     onClick={() => onDelete(project)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                    aria-label={`Delete ${project.name}`}
                 >
-                    <Trash2 size={16} />
+                    <Trash2 size={15} />
                     Delete
-                </button>
+                </Button>
             </div>
-        </div>
+        </Card>
     );
 }

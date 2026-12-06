@@ -33,26 +33,35 @@ export default function CreateProjectPage() {
     };
 
     return (
-        <div className="mx-auto max-w-3xl space-y-8">
+        <div className="mx-auto max-w-3xl space-y-7">
             <Link
                 to={`/workspaces/${workspaceSlug}/projects`}
-                className="inline-flex items-center gap-2 text-sm font-medium text-violet-600 transition hover:text-violet-700"
+                className="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 transition hover:text-indigo-700"
             >
-                <ArrowLeft size={18} />
+                <ArrowLeft size={17} />
                 Back to Projects
             </Link>
 
             <div>
-                <h1 className="text-3xl font-bold tracking-tight text-gray-900">
+                <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
                     Create Project
                 </h1>
 
-                <p className="mt-2 text-gray-500">
-                    Create a new project inside this workspace.
+                <p className="mt-2 text-sm leading-6 text-gray-500">
+                    Set up a new project and start organizing your team's work.
                 </p>
             </div>
 
-            <Card>
+            <Card padding="lg">
+                <div className="mb-6 border-b border-gray-100 pb-5">
+                    <h2 className="text-base font-semibold text-gray-900">
+                        Project Details
+                    </h2>
+                    <p className="mt-1 text-sm text-gray-500">
+                        Add the basic information for your project.
+                    </p>
+                </div>
+
                 <ProjectForm
                     onSubmit={handleSubmit}
                     isSubmitting={isSubmitting}
