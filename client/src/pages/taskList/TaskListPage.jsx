@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { Plus } from "lucide-react";
+import {
+    ArrowLeft,
+    FolderKanban,
+    Plus,
+} from "lucide-react";
 
 import {
     getTaskLists,
@@ -24,6 +28,7 @@ import TaskCard from "../../components/tasks/TaskCard";
 import TaskEmptyState from "../../components/tasks/TaskEmptyState";
 import TaskModal from "../../components/tasks/TaskModal";
 import MoveTaskModal from "../../components/tasks/MoveTaskModal";
+import DeleteTaskListDialog from "../../components/taskList/DeleteTaskListDialog";
 
 import {
     DndContext,
@@ -58,6 +63,12 @@ export default function TaskListListPage() {
     });
 
     const [selectedTaskList, setSelectedTaskList] = useState(null);
+
+    const [deletingTaskList, setDeletingTaskList] =
+        useState(null);
+
+    const [isDeletingTaskList, setIsDeletingTaskList] =
+        useState(false);
 
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
 
@@ -147,25 +158,23 @@ export default function TaskListListPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [workspaceSlug, projectSlug]);
 
-    const handleDelete = async (taskList) => {
-        const confirmed = window.confirm(
-            `Are you sure you want to delete "${taskList.name}"?`
-        );
-
-        if (!confirmed) {
+    const handleDelete = async () => {
+        if (!deletingTaskList) {
             return;
         }
+
+        setIsDeletingTaskList(true);
 
         try {
             await deleteTaskList(
                 workspaceSlug,
                 projectSlug,
-                taskList.id
+                deletingTaskList.id
             );
 
-            toast.success(
-                "Task list deleted successfully."
-            );
+            toast.success("Task list deleted successfully.");
+
+            setDeletingTaskList(null);
 
             await refreshBoard(currentPage);
         } catch (error) {
@@ -173,6 +182,8 @@ export default function TaskListListPage() {
                 error.response?.data?.message ||
                 "Failed to delete task list."
             );
+        } finally {
+            setIsDeletingTaskList(false);
         }
     };
 
@@ -362,25 +373,48 @@ export default function TaskListListPage() {
 
     return (
         <>
+
+            <DeleteTaskListDialog
+                open={!!deletingTaskList}
+                taskList={deletingTaskList}
+                loading={isDeletingTaskList}
+                onClose={() => setDeletingTaskList(null)}
+                onConfirm={handleDelete}
+            />
             <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900">
-                            Project Board
-                        </h1>
-
-                        <p className="mt-1 text-sm text-gray-500">
-                            Organize and manage your project tasks.
-                        </p>
-                    </div>
-
+                <div className="space-y-4">
                     <Link
-                        to={`/workspaces/${workspaceSlug}/projects/${projectSlug}/task-lists/create`}
-                        className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
+                        to={`/workspaces/${workspaceSlug}/projects`}
+                        className="inline-flex items-center gap-2 text-sm font-medium text-violet-600 transition hover:text-violet-700"
                     >
-                        <Plus size={18} />
-                        Create Task List
+                        <ArrowLeft size={17} />
+                        Back to Projects
                     </Link>
+
+                    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                        <div>
+                            <div className="mb-2 flex items-center gap-2 text-sm text-violet-600">
+                                <FolderKanban size={16} />
+                                Project Board
+                            </div>
+
+                            <h1 className="text-2xl font-bold text-gray-900">
+                                Task Lists
+                            </h1>
+
+                            <p className="mt-1 text-sm text-gray-500">
+                                Organize task lists and manage project tasks efficiently.
+                            </p>
+                        </div>
+
+                        <Link
+                            to={`/workspaces/${workspaceSlug}/projects/${projectSlug}/task-lists/create`}
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+                        >
+                            <Plus size={18} />
+                            Create Task List
+                        </Link>
+                    </div>
                 </div>
 
                 {loading ? (
@@ -416,7 +450,7 @@ export default function TaskListListPage() {
                                                 projectSlug={projectSlug}
                                                 taskList={taskList}
                                                 tasksCount={tasks.length}
-                                                onDelete={handleDelete}
+                                                onDelete={setDeletingTaskList}
                                                 onAddTask={handleOpenCreateTask}
                                             >
                                                 {tasks.length === 0 ? (
@@ -451,35 +485,37 @@ export default function TaskListListPage() {
                         </DndContext>
 
                         {meta.last_page > 1 && (
-                            <div className="flex items-center   justify-center gap-2 pt-4">
-                                <button
-                                    type="button"
-                                    disabled={currentPage === 1}
-                                    onClick={() =>
-                                        refreshBoard(currentPage - 1)
-                                    }
-                                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    Previous
-                                </button>
+                            <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-200 pt-5 sm:flex-row">
+                                <p className="text-sm text-gray-500">
+                                    Page {meta.current_page} of {meta.last_page}{" "}
+                                    ({meta.total} task lists)
+                                </p>
 
-                                <span className="text-sm text-gray-600">
-                                    Page {meta.current_page} of{" "}
-                                    {meta.last_page}
-                                </span>
+                                <div className="flex gap-2">
+                                    <button
+                                        type="button"
+                                        disabled={currentPage === 1}
+                                        onClick={() =>
+                                            refreshBoard(currentPage - 1)
+                                        }
+                                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                    >
+                                        Previous
+                                    </button>
 
-                                <button
-                                    type="button"
-                                    disabled={
-                                        currentPage === meta.last_page
-                                    }
-                                    onClick={() =>
-                                        refreshBoard(currentPage + 1)
-                                    }
-                                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    Next
-                                </button>
+                                    <button
+                                        type="button"
+                                        disabled={
+                                            currentPage === meta.last_page
+                                        }
+                                        onClick={() =>
+                                            refreshBoard(currentPage + 1)
+                                        }
+                                        className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                    >
+                                        Next
+                                    </button>
+                                </div>
                             </div>
                         )}
                     </>

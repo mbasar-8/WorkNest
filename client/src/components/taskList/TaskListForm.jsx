@@ -7,6 +7,7 @@ import Button from "../ui/Button";
 import Input from "../ui/Input";
 import Label from "../ui/Label";
 import ColorInput from "../ui/ColorInput";
+import FormError from "../ui/FormError";
 
 import { taskListSchema } from "../../schemas/taskList/taskListSchema";
 
@@ -59,7 +60,7 @@ export default function TaskListForm({
     return (
         <form
             onSubmit={handleSubmit(submitHandler)}
-            className="space-y-5"
+            className="space-y-6"
         >
             <div>
                 <Label htmlFor="name">
@@ -73,9 +74,9 @@ export default function TaskListForm({
                 />
 
                 {errors.name && (
-                    <p className="mt-1 text-sm text-red-600">
+                    <FormError>
                         {errors.name.message}
-                    </p>
+                    </FormError>
                 )}
             </div>
 
@@ -93,10 +94,14 @@ export default function TaskListForm({
                         {...register("position")}
                     />
 
+                    <p className="mt-2 text-xs text-gray-500">
+                        Leave empty to automatically place this task list.
+                    </p>
+
                     {errors.position && (
-                        <p className="mt-1 text-sm text-red-600">
+                        <FormError>
                             {errors.position.message}
-                        </p>
+                        </FormError>
                     )}
                 </div>
 
@@ -110,15 +115,19 @@ export default function TaskListForm({
                         {...register("color")}
                     />
 
+                    <p className="mt-2 text-xs text-gray-500">
+                        Optional. Choose a color to make this task list easier to identify.
+                    </p>
+
                     {errors.color && (
-                        <p className="mt-1 text-sm text-red-600">
+                        <FormError>
                             {errors.color.message}
-                        </p>
+                        </FormError>
                     )}
                 </div>
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-gray-100 pt-5">
+            <div className="flex justify-end gap-3 border-t border-gray-200 pt-5">
                 <Link
                     to={`/workspaces/${workspaceSlug}/projects/${projectSlug}/task-lists`}
                     className="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
