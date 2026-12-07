@@ -1,4 +1,7 @@
+import { AlertTriangle } from "lucide-react";
+
 import Modal from "../ui/Modal";
+import Button from "../ui/Button";
 
 export default function DeleteTaskListDialog({
     open,
@@ -16,39 +19,56 @@ export default function DeleteTaskListDialog({
             title="Delete Task List"
             onClose={onClose}
         >
-            <div className="space-y-4">
-                <p className="text-sm leading-6 text-gray-600">
-                    Are you sure you want to delete{" "}
-                    <span className="font-semibold text-gray-900">
-                        "{taskList.name}"
-                    </span>
-                    ?
-                </p>
+            <div className="space-y-5">
+                <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50">
+                        <AlertTriangle
+                            size={20}
+                            className="text-red-600"
+                            aria-hidden="true"
+                        />
+                    </div>
 
-                <p className="text-sm text-red-600">
-                    All tasks inside this task list will also be permanently deleted.
-                </p>
+                    <div className="min-w-0">
+                        <p className="text-sm leading-6 text-text-secondary">
+                            Are you sure you want to delete{" "}
+                            <span className="font-semibold text-text-primary">
+                                "{taskList.name}"
+                            </span>
+                            ?
+                        </p>
 
-                <div className="flex justify-end gap-3 border-t border-gray-100 pt-5">
-                    <button
+                        <p className="mt-2 text-sm leading-6 text-red-600">
+                            All tasks inside this task list will also be
+                            permanently deleted. This action cannot be undone.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
+                    <Button
                         type="button"
-                        onClick={onClose}
+                        variant="outline"
+                        size="md"
+                        fullWidth={false}
                         disabled={loading}
-                        className="rounded-xl border border-gray-300 px-4 py-2 font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        onClick={onClose}
                     >
                         Cancel
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
                         type="button"
-                        onClick={onConfirm}
+                        variant="danger"
+                        size="md"
+                        fullWidth={false}
+                        loading={loading}
+                        loadingText="Deleting..."
                         disabled={loading}
-                        className="rounded-xl bg-red-600 px-4 py-2 font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        onClick={onConfirm}
                     >
-                        {loading
-                            ? "Deleting..."
-                            : "Delete Task List"}
-                    </button>
+                        Delete Task List
+                    </Button>
                 </div>
             </div>
         </Modal>

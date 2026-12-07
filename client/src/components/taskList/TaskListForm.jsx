@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ListTodo, Hash } from "lucide-react";
+
+import { taskListSchema } from "../../schemas/taskList/taskListSchema";
 
 import Button from "../ui/Button";
 import Input from "../ui/Input";
@@ -9,141 +12,170 @@ import Label from "../ui/Label";
 import ColorInput from "../ui/ColorInput";
 import FormError from "../ui/FormError";
 
-import { taskListSchema } from "../../schemas/taskList/taskListSchema";
-
 export default function TaskListForm({
-    initialData = null,
+    initialData = {},
     onSubmit,
     isSubmitting = false,
 }) {
     const { workspaceSlug, projectSlug } = useParams();
 
-    const isEditing = Boolean(initialData);
+    const taskListsPath = `/workspaces/${workspaceSlug}/projects/${projectSlug}/task-lists`;
 
     const {
         register,
         handleSubmit,
         reset,
+        control,
         formState: { errors },
     } = useForm({
         resolver: zodResolver(taskListSchema),
         defaultValues: {
-            name: "",
-            position: "",
-            color: "",
+            name: initialData.name ?? "",
+            position: initialData.position ?? "",
+            color: initialData.color ?? "",
         },
     });
 
-    useEffect(() => {
-        if (initialData) {
-            reset({
-                name: initialData.name ?? "",
-                position: initialData.position ?? "",
-                color: initialData.color ?? "",
-            });
-        }
-    }, [initialData, reset]);
+    const color = useWatch({
+        control,
+        name: "color",
+        defaultValue: initialData.color ?? "",
+    });
 
-    const submitHandler = (values) => {
-        const payload = {
+    const handleFormSubmit = (values) => {
+        onSubmit({
             ...values,
-            position:
-                values.position === undefined
-                    ? null
-                    : values.position,
+            position: values.position ?? null,
             color: values.color || null,
-        };
-
-        onSubmit(payload);
+        });
     };
 
+    useEffect(() => {
+        reset({
+            name: initialData.name ?? "",
+            position: initialData.position ?? "",
+            color: initialData.color ?? "",
+        });
+    }, [initialData, reset]);
+
     return (
-        <form
-            onSubmit={handleSubmit(submitHandler)}
-            className="space-y-6"
-        >
-            <div>
-                <Label htmlFor="name">
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
+            <div className="space-y-2">
+                <Label htmlFor="task-list-name">
                     Task List Name
                 </Label>
 
                 <Input
-                    id="name"
-                    placeholder="Enter task list name"
+                    id="task-list-name"
+                    placeholder="e.g. In Progress"
                     {...register("name")}
+                    disabled={isSubmitting}
                 />
 
-                {errors.name && (
-                    <FormError>
-                        {errors.name.message}
-                    </FormError>
-                )}
+                <FormError message={errors.name?.message} />
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
-                <div>
-                    <Label htmlFor="position">
-                        Position
-                    </Label>
+            <div className="space-y-2">
+                <Label htmlFor="task-list-position">
+                    Position
+                </Label>
+
+                <div className="relative">
+                    <Hash
+                        size={17}
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    />
 
                     <Input
-                        id="position"
+                        id="task-list-position"
                         type="number"
-                        min={1}
-                        placeholder="Leave empty for automatic"
+                        min="1"
+                        step="1"
+                        placeholder="e.g. 1"
+                        className="pl-10"
                         {...register("position")}
+                        disabled={isSubmitting}
                     />
-
-                    <p className="mt-2 text-xs text-gray-500">
-                        Leave empty to automatically place this task list.
-                    </p>
-
-                    {errors.position && (
-                        <FormError>
-                            {errors.position.message}
-                        </FormError>
-                    )}
                 </div>
 
-                <div>
-                    <Label htmlFor="color">
-                        Color
-                    </Label>
+                <p className="text-xs leading-5 text-gray-500">
+                    Set the display order of this task list. Leave blank to use the default order.
+                </p>
 
-                    <ColorInput
-                        id="color"
-                        {...register("color")}
-                    />
-
-                    <p className="mt-2 text-xs text-gray-500">
-                        Optional. Choose a color to make this task list easier to identify.
-                    </p>
-
-                    {errors.color && (
-                        <FormError>
-                            {errors.color.message}
-                        </FormError>
-                    )}
-                </div>
+                <FormError message={errors.position?.message} />
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-gray-200 pt-5">
+            <div className="space-y-3">
+                <div>
+                    <Label htmlFor="task-list-color">
+                        List Color
+                    </Label>
+
+                    <p className="mt-1 text-xs leading-5 text-gray-500">
+                        Choose a color to visually identify this task list.
+                    </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                    <ColorInput
+                        id="task-list-color"
+                        {...register("color")}
+                        disabled={isSubmitting}
+                        helperText="Choose a color"
+                    />
+
+                    <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
+                        <span
+                            className="h-4 w-4 rounded-full border border-black/10"
+                            style={{
+                                backgroundColor: color || "#E5E7EB",
+                            }}
+                        />
+
+                        <span className="text-sm font-medium text-gray-600">
+                            {color || "Default"}
+                        </span>
+                    </div>
+                </div>
+
+                <FormError message={errors.color?.message} />
+            </div>
+
+            <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
                 <Link
-                    to={`/workspaces/${workspaceSlug}/projects/${projectSlug}/task-lists`}
-                    className="inline-flex items-center justify-center rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    to={taskListsPath}
+                    aria-disabled={isSubmitting}
+                    onClick={(event) => {
+                        if (isSubmitting) {
+                            event.preventDefault();
+                        }
+                    }}
+                    className="
+        inline-flex items-center justify-center
+        rounded-lg border border-border-strong
+        bg-white px-4 py-2.5
+        text-sm font-semibold text-text-primary
+        transition-colors duration-200
+        hover:bg-slate-50
+        focus-visible:outline-none
+        focus-visible:ring-2
+        focus-visible:ring-brand-500
+        focus-visible:ring-offset-2
+        aria-disabled:pointer-events-none
+        aria-disabled:opacity-50
+    "
                 >
                     Cancel
                 </Link>
 
                 <Button
                     type="submit"
+                    fullWidth
+                    loading={isSubmitting}
                     disabled={isSubmitting}
                 >
-                    {isSubmitting
-                        ? "Saving..."
-                        : isEditing
-                            ? "Update Task List"
-                            : "Create Task List"}
+                    <ListTodo size={17} />
+                    {initialData.id ? "Update Task List" : "Create Task List"}
                 </Button>
             </div>
         </form>
