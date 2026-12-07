@@ -1,41 +1,59 @@
 import { Link } from "react-router-dom";
-import { FileQuestion } from "lucide-react";
+import {
+    ArrowLeft,
+    FileQuestion,
+    House,
+} from "lucide-react";
 
 export default function NotFoundPage() {
     const hasToken = Boolean(localStorage.getItem("token"));
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-gray-50 px-6">
-            <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-violet-100">
+        <main className="flex min-h-screen items-center justify-center bg-background px-5 py-12">
+            <div className="w-full max-w-lg rounded-2xl border border-border bg-white px-6 py-12 text-center shadow-sm sm:px-10">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50">
                     <FileQuestion
-                        size={40}
-                        className="text-violet-600"
+                        size={30}
+                        className="text-brand-600"
                     />
                 </div>
 
-                <h1 className="mt-6 text-5xl font-bold tracking-tight text-gray-900">
-                    404
+                <p className="mt-7 text-sm font-semibold tracking-widest text-brand-600">
+                    ERROR 404
+                </p>
+
+                <h1 className="mt-3 text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
+                    Page not found
                 </h1>
 
-                <h2 className="mt-3 text-xl font-semibold text-gray-900">
-                    Page Not Found
-                </h2>
-
-                <p className="mt-3 text-sm leading-6 text-gray-500">
-                    The page you are looking for doesn't exist,
-                    has been moved, or the URL may be incorrect.
+                <p className="mx-auto mt-4 max-w-sm text-sm leading-7 text-text-secondary">
+                    The page you're looking for doesn't exist or may have
+                    been moved. Check the URL or return to a page you can
+                    access.
                 </p>
 
                 <Link
                     to={hasToken ? "/dashboard" : "/"}
-                    className="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-violet-700"
+                    className="mt-8 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                 >
-                    {hasToken
-                        ? "Go to Dashboard"
-                        : "Go to Home"}
+                    {hasToken ? (
+                        <>
+                            <ArrowLeft size={17} />
+                            Back to Dashboard
+                        </>
+                    ) : (
+                        <>
+                            <House size={17} />
+                            Back to Home
+                        </>
+                    )}
                 </Link>
+
+                <p className="mt-6 text-xs text-text-muted">
+                    If you believe this is a mistake, check the address
+                    and try again.
+                </p>
             </div>
-        </div>
+        </main>
     );
 }
