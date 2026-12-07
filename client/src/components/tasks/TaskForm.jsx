@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import Button from "../ui/Button";
@@ -18,63 +19,81 @@ export default function TaskForm({
     const {
         register,
         handleSubmit,
+        reset,
         formState: { errors },
     } = useForm({
         defaultValues: {
             title: initialValues.title ?? "",
-            description:
-                initialValues.description ?? "",
-            priority:
-                initialValues.priority ?? "medium",
-            due_date:
-                initialValues.due_date ?? "",
+            description: initialValues.description ?? "",
+            priority: initialValues.priority ?? "medium",
+            due_date: initialValues.due_date ?? "",
         },
     });
+
+    useEffect(() => {
+        reset({
+            title: initialValues.title ?? "",
+            description: initialValues.description ?? "",
+            priority: initialValues.priority ?? "medium",
+            due_date: initialValues.due_date ?? "",
+        });
+    }, [
+        initialValues.title,
+        initialValues.description,
+        initialValues.priority,
+        initialValues.due_date,
+        reset,
+    ]);
 
     return (
         <form
             onSubmit={handleSubmit(onSubmit)}
-            className="space-y-6"
+            className="space-y-5"
         >
             <div>
                 <Label htmlFor="title">
-                    Title
+                    Task Title
                 </Label>
 
                 <Input
                     id="title"
-                    placeholder="Enter task title"
+                    placeholder="e.g. Design the dashboard"
+                    autoFocus
+                    disabled={isSubmitting}
+                    aria-invalid={Boolean(errors.title)}
                     {...register("title", {
-                        required: "Title is required.",
+                        required: "Task title is required.",
+                        validate: (value) =>
+                            value.trim().length > 0 ||
+                            "Task title cannot be empty.",
                         maxLength: {
                             value: 255,
-                            message:
-                                "Title cannot exceed 255 characters.",
+                            message: "Title cannot exceed 255 characters.",
                         },
                     })}
                 />
 
-                {errors.title && (
-                    <FormError>
-                        {errors.title.message}
-                    </FormError>
-                )}
+                <FormError message={errors.title?.message} />
             </div>
 
             <div>
                 <Label htmlFor="description">
                     Description
+                    <span className="ml-1 font-normal text-text-muted">
+                        (Optional)
+                    </span>
                 </Label>
 
                 <Textarea
                     id="description"
                     rows={4}
-                    placeholder="Task description (optional)"
+                    placeholder="Add more details about this task..."
+                    disabled={isSubmitting}
                     {...register("description")}
                 />
             </div>
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                     <Label htmlFor="priority">
                         Priority
@@ -82,62 +101,54 @@ export default function TaskForm({
 
                     <Select
                         id="priority"
+                        disabled={isSubmitting}
                         {...register("priority")}
                     >
-                        <option value="low">
-                            Low
-                        </option>
-
-                        <option value="medium">
-                            Medium
-                        </option>
-
-                        <option value="high">
-                            High
-                        </option>
-
-                        <option value="urgent">
-                            Urgent
-                        </option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
                     </Select>
                 </div>
 
                 <div>
                     <Label htmlFor="due_date">
                         Due Date
+                        <span className="ml-1 font-normal text-text-muted">
+                            (Optional)
+                        </span>
                     </Label>
 
                     <Input
                         id="due_date"
                         type="date"
+                        disabled={isSubmitting}
+                        aria-invalid={Boolean(errors.due_date)}
                         {...register("due_date")}
                     />
 
-                    {errors.due_date && (
-                        <FormError>
-                            {errors.due_date.message}
-                        </FormError>
-                    )}
+                    <FormError message={errors.due_date?.message} />
                 </div>
             </div>
 
-            <div className="flex justify-end gap-3 border-t border-gray-200 pt-5">
-                <button
+            <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
+                <Button
                     type="button"
+                    variant="outline"
+                    fullWidth={false}
+                    disabled={isSubmitting}
                     onClick={onCancel}
-                    className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                 >
                     {cancelText}
-                </button>
+                </Button>
 
                 <Button
                     type="submit"
-                    disabled={isSubmitting}
-                    className="w-auto px-5"
+                    fullWidth={false}
+                    loading={isSubmitting}
+                    loadingText="Saving..."
                 >
-                    {isSubmitting
-                        ? "Saving..."
-                        : submitText}
+                    {submitText}
                 </Button>
             </div>
         </form>

@@ -2,28 +2,26 @@ import { ClipboardList, Plus } from "lucide-react";
 
 export default function TaskEmptyState() {
     return (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-violet-50/40 px-6 py-12 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-violet-100">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border-strong bg-white px-5 py-10 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50">
                 <ClipboardList
-                    size={30}
-                    className="text-violet-600"
+                    size={26}
+                    className="text-brand-600"
+                    aria-hidden="true"
                 />
             </div>
 
-            <h3 className="mt-5 text-lg font-semibold text-gray-900">
+            <h3 className="mt-4 text-base font-semibold text-text-primary">
                 No Tasks Yet
             </h3>
 
-            <p className="mt-2 max-w-xs text-sm leading-6 text-gray-500">
-                This task list is empty. Click the{" "}
-                <span className="font-medium text-violet-600">
-                    Add Task
-                </span>{" "}
-                button below to create your first task.
+            <p className="mt-2 max-w-xs text-sm leading-6 text-text-secondary">
+                This task list is empty. Use the Add Task button below
+                to create your first task and get things moving.
             </p>
 
-            <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-violet-600 shadow-sm">
-                <Plus size={16} />
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700">
+                <Plus size={16} aria-hidden="true" />
                 Add Task
             </div>
         </div>

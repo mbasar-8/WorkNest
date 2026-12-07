@@ -1,3 +1,5 @@
+import { ArrowRightLeft } from "lucide-react";
+
 import Modal from "../ui/Modal";
 import Button from "../ui/Button";
 import Label from "../ui/Label";
@@ -17,28 +19,29 @@ export default function MoveTaskModal({
             title="Move Task"
             onClose={onClose}
         >
-            <div className="space-y-6">
-                <div>
-                    <p className="text-sm text-gray-500">
-                        Task
+            <div className="space-y-5">
+                <div className="rounded-xl border border-border bg-slate-50 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">
+                        Selected Task
                     </p>
 
-                    <p className="mt-1 text-base font-semibold text-gray-900">
+                    <p className="mt-2 break-words text-sm font-semibold text-text-primary">
                         {task?.title}
                     </p>
                 </div>
 
                 <div>
                     <Label htmlFor="task-list">
-                        Move To
+                        Destination Task List
                     </Label>
 
                     <Select
                         id="task-list"
                         value={selectedTaskListId}
-                        onChange={(e) =>
+                        disabled={isSubmitting || !taskLists?.length}
+                        onChange={(event) =>
                             setSelectedTaskListId(
-                                Number(e.target.value)
+                                Number(event.target.value)
                             )
                         }
                     >
@@ -51,26 +54,33 @@ export default function MoveTaskModal({
                             </option>
                         ))}
                     </Select>
+
+                    <p className="mt-2 text-xs text-text-muted">
+                        Choose the task list where this task should be moved.
+                    </p>
                 </div>
 
-                <div className="flex justify-end gap-3 border-t border-gray-200 pt-5">
-                    <button
+                <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
+                    <Button
                         type="button"
+                        variant="outline"
+                        fullWidth={false}
+                        disabled={isSubmitting}
                         onClick={onClose}
-                        className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                     >
                         Cancel
-                    </button>
+                    </Button>
 
                     <Button
                         type="button"
+                        fullWidth={false}
+                        loading={isSubmitting}
+                        loadingText="Moving..."
+                        disabled={!taskLists?.length}
                         onClick={onMove}
-                        disabled={isSubmitting}
-                        className="w-auto px-5"
                     >
-                        {isSubmitting
-                            ? "Moving..."
-                            : "Move Task"}
+                        <ArrowRightLeft size={16} />
+                        Move Task
                     </Button>
                 </div>
             </div>
