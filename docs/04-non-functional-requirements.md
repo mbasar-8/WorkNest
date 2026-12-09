@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This document defines the quality attributes and technical standards that WorkNest Version 1 must satisfy. These requirements describe how the system should perform rather than what features it provides.
+This document defines the quality attributes, engineering standards, and technical characteristics that WorkNest Version 1 must satisfy. These requirements describe how the system should operate rather than the features it provides.
 
 ---
 
@@ -10,11 +10,11 @@ This document defines the quality attributes and technical standards that WorkNe
 
 The system should:
 
-- Respond to most API requests within 500 milliseconds under normal load.
+- Respond to most API requests within approximately 500 milliseconds under normal operating conditions.
 - Support multiple concurrent users without significant performance degradation.
 - Minimize unnecessary database queries.
-- Implement pagination for large datasets.
-- Optimize frontend assets for fast loading.
+- Use pagination for large datasets where applicable.
+- Deliver optimized frontend assets for fast page loading.
 
 ---
 
@@ -23,9 +23,10 @@ The system should:
 The system should:
 
 - Support future feature expansion without major architectural changes.
-- Allow horizontal scaling of backend services.
-- Maintain a modular codebase for long-term growth.
-- Support future migration to cloud infrastructure.
+- Maintain a modular and extensible codebase.
+- Allow future horizontal scaling of backend services.
+- Support migration to cloud infrastructure when required.
+- Be suitable for future adoption of container orchestration platforms.
 
 ---
 
@@ -34,11 +35,11 @@ The system should:
 The system shall:
 
 - Store passwords using secure hashing algorithms.
-- Protect authenticated routes using Laravel Sanctum.
-- Validate and sanitize all user input.
+- Protect authenticated resources using Laravel Sanctum.
+- Validate all incoming requests.
 - Enforce authorization on protected resources.
-- Prevent unauthorized workspace access.
-- Protect against common web vulnerabilities such as SQL Injection, Cross-Site Scripting (XSS), and Cross-Site Request Forgery (CSRF) where applicable.
+- Restrict users to their own resources.
+- Protect against common web vulnerabilities including SQL Injection, Cross-Site Scripting (XSS), and Cross-Site Request Forgery (CSRF) where applicable.
 
 ---
 
@@ -47,8 +48,9 @@ The system shall:
 The system should:
 
 - Maintain consistent application behavior.
-- Preserve data integrity during normal operations.
-- Handle unexpected errors gracefully.
+- Preserve database integrity during normal operations.
+- Handle unexpected exceptions gracefully.
+- Return consistent API responses.
 - Recover safely from recoverable failures.
 
 ---
@@ -57,8 +59,9 @@ The system should:
 
 The system should:
 
-- Be available whenever the hosting environment is operational.
+- Remain available whenever the hosting environment is operational.
 - Recover cleanly after application or server restarts.
+- Support independent frontend and backend deployments.
 
 ---
 
@@ -67,10 +70,12 @@ The system should:
 The project shall:
 
 - Follow a modular architecture.
+- Separate frontend and backend responsibilities.
+- Maintain clean and readable code.
 - Use meaningful naming conventions.
-- Maintain consistent coding standards.
 - Encourage reusable components and services.
-- Keep business logic separate from presentation logic.
+- Keep business logic independent from presentation logic.
+- Maintain comprehensive project documentation.
 
 ---
 
@@ -78,10 +83,11 @@ The project shall:
 
 The application should:
 
-- Provide an intuitive user interface.
+- Provide a clean and intuitive user interface.
 - Minimize the learning curve for new users.
 - Display meaningful validation and error messages.
-- Maintain a consistent design throughout the application.
+- Maintain a consistent visual design.
+- Provide responsive layouts across supported devices.
 
 ---
 
@@ -94,7 +100,7 @@ The application should support modern versions of:
 - Microsoft Edge
 - Safari
 
-The user interface shall be responsive across desktop, tablet, and mobile devices.
+The user interface shall function properly on desktop, tablet, and mobile devices.
 
 ---
 
@@ -102,10 +108,10 @@ The user interface shall be responsive across desktop, tablet, and mobile device
 
 The system shall:
 
-- Enforce relational integrity through database constraints.
+- Enforce relational integrity through PostgreSQL constraints.
 - Prevent duplicate records where uniqueness is required.
-- Use database transactions for critical operations.
-- Maintain consistent relationships between entities.
+- Maintain consistent parent-child relationships.
+- Use database transactions for critical operations where appropriate.
 
 ---
 
@@ -114,8 +120,8 @@ The system shall:
 The system should:
 
 - Log application errors.
-- Log important business events where appropriate.
-- Provide sufficient information for debugging and maintenance.
+- Provide sufficient diagnostic information for debugging.
+- Support future integration with centralized monitoring solutions.
 
 ---
 
@@ -123,8 +129,9 @@ The system should:
 
 The deployment environment should:
 
-- Support regular database backups.
-- Allow restoration from backups in case of failure.
+- Support database backup strategies.
+- Allow restoration from backups when necessary.
+- Keep application configuration independent from persistent data.
 
 ---
 
@@ -133,10 +140,11 @@ The deployment environment should:
 The project shall:
 
 - Follow RESTful API principles.
-- Follow PSR standards for PHP where applicable.
+- Follow PSR standards where applicable.
 - Maintain a clean project structure.
 - Minimize code duplication.
-- Use version control through Git.
+- Use Git for version control.
+- Follow consistent coding conventions across the project.
 
 ---
 
@@ -144,21 +152,51 @@ The project shall:
 
 The application should:
 
-- Support containerized deployment using Docker.
-- Run consistently across development and production environments.
-- Separate configuration from application code using environment variables.
+- Support containerized development using Docker.
+- Run consistently across local and production environments.
+- Separate configuration using environment variables.
+- Support independent frontend and backend deployment.
+- Be deployable to modern cloud platforms such as Railway and Vercel.
 
 ---
 
-# 14. Future Extensibility
+# 14. Documentation
 
-The architecture should allow future integration of:
+The project should maintain documentation for:
 
-- Real-time collaboration
+- Project Vision
+- Business Rules
+- Functional Requirements
+- Non-Functional Requirements
+- Software Requirements Specification (SRS)
+- Entity Relationship Diagram (ERD)
+- API Specification
+- System Architecture
+- Deployment Guide
+- Development Roadmap
+
+Documentation should remain synchronized with the implementation.
+
+---
+
+# 15. Future Extensibility
+
+The architecture should allow future integration of technologies and features such as:
+
+- Team collaboration
+- Search
 - Notifications
 - File attachments
-- AI-powered features
+- Activity timeline
+- AI-assisted features
+- Redis
+- Background queues
+- Object storage
+- CI/CD pipelines
+- Cloud infrastructure (AWS)
+- Container orchestration (Kubernetes)
+- Monitoring and observability
 - Third-party integrations
-- Mobile applications
-- Subscription and billing
 - Public API
+- Native mobile applications
+- Subscription and billing

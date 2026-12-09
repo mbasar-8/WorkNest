@@ -1,11 +1,12 @@
 # ==========================
-# OS
+# Operating System
 # ==========================
 .DS_Store
 Thumbs.db
+*:Zone.Identifier
 
 # ==========================
-# Editor
+# Editors & IDEs
 # ==========================
 .vscode/
 .idea/
@@ -16,7 +17,7 @@ Thumbs.db
 *.log
 
 # ==========================
-# Environment
+# Environment Files
 # ==========================
 .env
 .env.*
@@ -30,13 +31,14 @@ node_modules/
 vendor/
 
 # ==========================
-# Build
+# Build Output
 # ==========================
 dist/
 build/
+client/dist/
 
 # ==========================
-# Coverage
+# Test Coverage
 # ==========================
 coverage/
 
@@ -44,13 +46,17 @@ coverage/
 # Laravel
 # ==========================
 server/storage/*.key
-server/storage/logs/
-server/bootstrap/cache/
 
-# ==========================
-# React / Vite
-# ==========================
-client/dist/
+server/storage/logs/*
+!server/storage/logs/.gitignore
+
+server/storage/framework/cache/*
+server/storage/framework/sessions/*
+server/storage/framework/testing/*
+server/storage/framework/views/*
+
+server/bootstrap/cache/*
+!server/bootstrap/cache/.gitignore
 
 # ==========================
 # Docker

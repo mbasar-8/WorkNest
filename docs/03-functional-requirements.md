@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This document defines the functional requirements for WorkNest Version 1. It describes what the system must do from the user's perspective.
+This document defines the functional requirements for WorkNest Version 1. It describes the functionality the system provides from the user's perspective and establishes the expected behavior of each module.
 
 ---
 
@@ -11,23 +11,24 @@ This document defines the functional requirements for WorkNest Version 1. It des
 The system shall allow users to:
 
 - Register with name, email, and password.
-- Verify email using a verification link or code.
+- Automatically receive a personal workspace after registration.
+- Verify their email using a One-Time Password (OTP).
+- Request a new verification code if the previous one expires.
 - Log in using verified credentials.
 - Log out securely.
-- Request password reset.
-- Reset password using a secure token.
-- Change password after authentication.
+- Request a password reset.
+- Reset the password using OTP verification.
+- Prevent unverified users from accessing protected resources.
 
 ---
 
 # 2. User Profile Module
 
-The system shall allow users to:
+The system shall allow authenticated users to:
 
-- View their profile.
+- View their profile information.
 - Update profile information.
-- Change password.
-- View joined workspaces.
+- View their personal workspace information.
 
 ---
 
@@ -35,151 +36,114 @@ The system shall allow users to:
 
 The system shall allow users to:
 
-- Create a workspace.
-- Update workspace information.
+- Create workspaces.
+- View all owned workspaces.
 - View workspace details.
-- Switch between workspaces.
-- Delete a workspace (Owner only).
-
----
-
-# 4. Member Management Module
-
-The system shall allow workspace owners or authorized admins to:
-
-- Invite members by email.
-- View workspace members.
-- Remove members.
-- Change member roles.
-- Resend pending invitations.
-
----
-
-# 5. Role & Permission Module
+- Update workspace information.
+- Delete owned workspaces.
 
 The system shall:
 
-- Support Owner, Admin, and Member roles.
-- Restrict actions based on permissions.
+- Automatically assign ownership to the creator.
+- Generate a unique workspace slug.
 - Prevent unauthorized access.
 
 ---
 
-# 6. Project Module
+# 4. Project Module
 
 The system shall allow users to:
 
-- Create projects.
-- Update project information.
-- Archive projects.
-- Restore archived projects.
+- Create projects within a workspace.
+- View all projects in a workspace.
 - View project details.
+- Update project information.
+- Delete projects.
+
+The system shall:
+
+- Automatically generate default task lists for every new project.
+- Associate each project with exactly one workspace.
 
 ---
 
-# 7. Board Module
+# 5. Task List Module
 
 The system shall allow users to:
 
-- Create boards.
-- Rename boards.
-- Archive boards.
-- Restore boards.
+- Create task lists.
+- View all task lists within a project.
+- Update task lists.
+- Delete task lists.
+- Reorder task lists.
 
 ---
 
-# 8. List Module
-
-The system shall allow users to:
-
-- Create lists.
-- Rename lists.
-- Delete lists.
-- Reorder lists.
-
----
-
-# 9. Task Module
+# 6. Task Module
 
 The system shall allow users to:
 
 - Create tasks.
-- Edit tasks.
+- View task details.
+- Update tasks.
 - Delete tasks.
-- Assign tasks.
-- Move tasks between lists.
-- Add task descriptions.
-- Set due dates.
-- Mark tasks as completed.
-- Reopen completed tasks.
+- Move tasks between task lists using drag-and-drop.
+- Automatically maintain task ordering.
+- Assign task priority.
+- Store optional task descriptions.
 
 ---
 
-# 10. Comment Module
+# 7. Dashboard Module
 
-The system shall allow users to:
+The dashboard shall provide authenticated users with:
 
-- Add comments.
-- Edit their own comments.
-- Delete their own comments.
-- View task discussions.
+- Workspace statistics.
+- Project statistics.
+- Task statistics.
+- Recent project overview.
 
----
-
-# 11. Activity Log Module
-
-The system shall:
-
-- Record important workspace activities.
-- Display activity history in chronological order.
+Dashboard information shall be generated dynamically from the database.
 
 ---
 
-# 12. Search Module
-
-The system shall allow users to search:
-
-- Projects
-- Boards
-- Lists
-- Tasks
-- Members
-
----
-
-# 13. Dashboard Module
-
-The dashboard shall display:
-
-- User workspaces
-- Recent projects
-- Assigned tasks
-- Upcoming due dates
-- Recent activities
-
----
-
-# 14. API Requirements
+# 8. API Requirements
 
 The backend shall provide:
 
-- RESTful APIs
-- JSON responses
-- Standard HTTP status codes
-- Validation error responses
-- Authentication using Laravel Sanctum
+- RESTful API endpoints.
+- JSON request and response handling.
+- Standard HTTP status codes.
+- Consistent API response structures.
+- Authentication using Laravel Sanctum.
+- Request validation.
+- Pagination where applicable.
+- Slug-based resource access where appropriate.
 
 ---
 
-# 15. General Functional Requirements
+# 9. User Interface Requirements
+
+The frontend shall provide:
+
+- Responsive layouts for desktop and mobile devices.
+- Form validation and error feedback.
+- Loading and empty states.
+- Confirmation dialogs for destructive actions.
+- Toast notifications for user feedback.
+- Drag-and-drop task interaction.
+
+---
+
+# 10. General Functional Requirements
 
 The system shall:
 
-- Validate user input.
+- Validate all user input.
 - Prevent unauthorized access.
 - Handle exceptions gracefully.
-- Support pagination where necessary.
-- Log important system events.
-- Maintain data integrity.
-- Use soft deletes where applicable.
-- Return consistent API response structures.
+- Maintain database integrity.
+- Enforce parent-child resource relationships.
+- Return consistent API responses.
+- Support scalable modular architecture.
+- Maintain a clean separation between frontend and backend.

@@ -1,9 +1,18 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "mbasar-8/worknest",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Backend API for WorkNest, a modern SaaS project management platform built with Laravel.",
+    "keywords": [
+        "laravel",
+        "react",
+        "project-management",
+        "rest-api",
+        "postgresql",
+        "docker",
+        "sanctum",
+        "worknest"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.2",

@@ -2,15 +2,15 @@
 
 ## Purpose
 
-This document defines the core database entities and their relationships for WorkNest Version 1.
+This document defines the database entities and relationships for WorkNest Version 1. It serves as the primary reference for database design, backend development, and future schema evolution.
 
 ---
 
 # Database Overview
 
-The WorkNest database is organized around workspaces. Every project, board, list, task, and member belongs to a workspace either directly or indirectly.
+WorkNest follows a relational database design centered around **workspaces**.
 
-The application separates authentication data from user profile information to maintain a clean and scalable architecture.
+Every project belongs to a workspace, every task list belongs to a project, and every task belongs to a task list. User authentication data is separated from profile information to promote maintainability and future extensibility.
 
 ---
 
@@ -18,7 +18,7 @@ The application separates authentication data from user profile information to m
 
 ## Users
 
-Represents registered users.
+Represents registered application users.
 
 ### Primary Fields
 
@@ -30,20 +30,16 @@ Represents registered users.
 - created_at
 - updated_at
 
-### Relationship
+### Relationships
 
 - One User has one Profile.
 - One User owns many Workspaces.
-- One User can belong to many Workspaces.
-- One User may be assigned many Tasks.
-- One User can write many Comments.
-- One User can generate many Activity Logs.
 
 ---
 
 ## Profiles
 
-Stores additional user profile information.
+Stores additional user information.
 
 ### Primary Fields
 
@@ -56,7 +52,7 @@ Stores additional user profile information.
 - created_at
 - updated_at
 
-### Relationship
+### Relationships
 
 - One Profile belongs to one User.
 - One User has one Profile.
@@ -65,7 +61,7 @@ Stores additional user profile information.
 
 ## Workspaces
 
-Represents collaborative environments.
+Represents logical containers for organizing projects.
 
 ### Primary Fields
 
@@ -77,279 +73,133 @@ Represents collaborative environments.
 - created_at
 - updated_at
 
-### Relationship
+### Relationships
 
 - One User owns many Workspaces.
-- One Workspace belongs to one Owner.
-- One Workspace has many Members.
-- One Workspace has many Invitations.
+- One Workspace belongs to one User.
 - One Workspace has many Projects.
-- One Workspace has many Activity Logs.
-
----
-
-## Workspace Members
-
-Pivot table connecting users and workspaces.
-
-### Primary Fields
-
-- id
-- workspace_id
-- user_id
-- role
-- joined_at
-- created_at
-- updated_at
-
-### Relationship
-
-- One Workspace has many Members.
-- One User can belong to many Workspaces.
-
----
-
-## Invitations
-
-Stores pending workspace invitations.
-
-### Primary Fields
-
-- id
-- workspace_id
-- email
-- role
-- token
-- expires_at
-- accepted_at
-- created_at
-- updated_at
-
-### Relationship
-
-- One Workspace has many Invitations.
 
 ---
 
 ## Projects
 
-Projects inside a workspace.
+Represents projects within a workspace.
 
 ### Primary Fields
 
 - id
 - workspace_id
 - name
+- slug
 - description
-- archived_at
 - created_at
 - updated_at
 
-### Relationship
+### Relationships
 
 - One Workspace has many Projects.
-- One Project has many Boards.
+- One Project belongs to one Workspace.
+- One Project has many Task Lists.
 
 ---
 
-## Boards
+## Task Lists
 
-Boards inside a project.
+Represents workflow columns within a project.
 
 ### Primary Fields
 
 - id
 - project_id
 - name
-- archived_at
-- created_at
-- updated_at
-
-### Relationship
-
-- One Project has many Boards.
-- One Board has many Lists.
-
----
-
-## Lists
-
-Columns inside a board.
-
-### Primary Fields
-
-- id
-- board_id
-- name
+- color
 - position
 - created_at
 - updated_at
 
-### Relationship
+### Relationships
 
-- One Board has many Lists.
-- One List has many Tasks.
+- One Project has many Task Lists.
+- One Task List belongs to one Project.
+- One Task List has many Tasks.
 
 ---
 
 ## Tasks
 
-Represents work items.
+Represents individual work items.
 
 ### Primary Fields
 
 - id
-- list_id
-- assigned_to
+- task_list_id
 - title
 - description
-- due_date
-- status
 - priority
-- completed_at
 - position
 - created_at
 - updated_at
 
-### Relationship
+### Relationships
 
-- One List has many Tasks.
-- One User may be assigned many Tasks.
-- One Task has one Assignee in Version 1.
-- One Task has many Comments.
+- One Task List has many Tasks.
+- One Task belongs to one Task List.
 
 ---
 
-## Comments
-
-Task discussions.
-
-### Primary Fields
-
-- id
-- task_id
-- user_id
-- comment
-- created_at
-- updated_at
-
-### Relationship
-
-- One Task has many Comments.
-- One User writes many Comments.
-
----
-
-## Activity Logs
-
-Stores important workspace events.
-
-### Primary Fields
-
-- id
-- workspace_id
-- user_id
-- action
-- description
-- created_at
-- updated_at
-
-### Relationship
-
-- One Workspace has many Activity Logs.
-- One User can generate many Activity Logs.
-
----
-
-# Relationships Summary
+# Relationship Summary
 
 ```text
 User
 │
-├── has one ───────────► Profile
+├── has one ─────────► Profile
 │
-├── owns ──────────────► Workspace
-│                          │
-│                          ├── Workspace Members ◄──── User
-│                          │
-│                          ├── Invitations
-│                          │
-│                          ├── Projects
-│                          │      │
-│                          │      ├── Boards
-│                          │      │      │
-│                          │      │      ├── Lists
-│                          │      │      │      │
-│                          │      │      │      └── Tasks
-│                          │      │      │              │
-│                          │      │      │              └── Comments
-│                          │
-│                          └── Activity Logs
+└── owns ────────────► Workspace
+                           │
+                           └── Project
+                                 │
+                                 └── Task List
+                                       │
+                                       └── Task
 ```
 
+---
 
 # Cardinality
 
-| Relationship | Type |
-|-------------|------|
-| User → Profile | One to One |
-| User → Workspace | One to Many |
-| Workspace → Member | One to Many |
-| User → Workspace Member | One to Many |
-| Workspace → Invitation | One to Many |
-| Workspace → Project | One to Many |
-| Project → Board | One to Many |
-| Board → List | One to Many |
-| List → Task | One to Many |
-| User → Task | One to Many (Assignment) |
-| Task → Comment | One to Many |
-| User → Comment | One to Many |
-| Workspace → Activity Log | One to Many |
-| User → Activity Log | One to Many |
+| Relationship        | Type        |
+| ------------------- | ----------- |
+| User → Profile      | One-to-One  |
+| User → Workspace    | One-to-Many |
+| Workspace → Project | One-to-Many |
+| Project → Task List | One-to-Many |
+| Task List → Task    | One-to-Many |
 
 ---
 
 # Foreign Keys
 
-| Table | Foreign Key |
-|--------|-------------|
-| profiles | user_id |
-| workspaces | owner_id |
-| workspace_members | workspace_id |
-| workspace_members | user_id |
-| invitations | workspace_id |
-| projects | workspace_id |
-| boards | project_id |
-| lists | board_id |
-| tasks | list_id |
-| tasks | assigned_to |
-| comments | task_id |
-| comments | user_id |
-| activity_logs | workspace_id |
-| activity_logs | user_id |
+| Table      | Foreign Key  |
+| ---------- | ------------ |
+| profiles   | user_id      |
+| workspaces | owner_id     |
+| projects   | workspace_id |
+| task_lists | project_id   |
+| tasks      | task_list_id |
 
 ---
 
-# Soft Deletes
+# Deletion Rules
 
-Version 1 uses soft deletes for entities where data recovery is beneficial.
+The application maintains referential integrity through foreign key relationships.
 
-The following tables use soft deletes:
+Deleting a parent resource removes its dependent resources through cascading application behavior.
 
-- Workspaces
-- Projects
-- Boards
-- Tasks
+Examples include:
 
-The following tables use permanent deletion:
-
-- Profiles
-- Workspace Members
-- Invitations
-- Lists
-- Comments
-
-Activity Logs are retained as historical records and are not intended to be deleted during normal application usage.
+- Deleting a workspace removes its projects.
+- Deleting a project removes its task lists.
+- Deleting a task list removes its tasks.
 
 ---
 
@@ -359,41 +209,44 @@ The database design follows these principles:
 
 - Authentication data is separated from profile data.
 - Every workspace has exactly one owner.
-- Users may belong to multiple workspaces.
-- Authorization is workspace-based.
-- Projects exist within a workspace.
-- Boards belong to projects.
-- Lists belong to boards.
-- Tasks belong to lists.
-- Each task has a single assignee in Version 1.
-- Comments belong to tasks.
-- Activity logs record important workspace events.
+- Every project belongs to one workspace.
+- Every task list belongs to one project.
+- Every task belongs to one task list.
+- Slugs are used for user-friendly resource identification where applicable.
 - Foreign key relationships enforce data integrity.
-- Soft deletes are applied only where recovery is meaningful.
+- Parent-child relationships remain consistent throughout the system.
+- The schema is normalized to reduce redundancy.
 
 ---
 
 # Future Database Extensions
 
-Future versions may introduce additional entities such as:
+The current schema is intentionally designed to support future expansion.
 
+Potential additions include:
+
+- Workspace Members
+- Invitations
+- Role-Based Permissions
+- Search Indexes
+- Task Comments
+- Activity Timeline
+- Labels
 - File Attachments
 - Notifications
-- Labels
 - Task Checklists
-- Time Tracking
 - Calendar Events
-- AI Suggestions
-- Billing
-- Teams
-- API Tokens
+- Time Tracking
+- AI-Assisted Features
+- Public API Tokens
+- Subscription and Billing
 
-These additions are intentionally excluded from Version 1 but can be integrated without major architectural changes due to the modular database design.
+These additions can be integrated without major architectural changes due to the modular database design.
 
 ---
 
 # Version Notes
 
-This ERD represents the database structure for **WorkNest Version 1**.
+This ERD represents the database schema implemented in **WorkNest Version 1.0.0**.
 
-It is intended to remain stable throughout Version 1 development. Future versions should extend the schema without introducing breaking changes whenever possible.
+Future releases are expected to extend the schema while preserving compatibility with the existing relational architecture whenever practical.

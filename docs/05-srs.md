@@ -4,7 +4,7 @@
 
 **WorkNest**
 
-Version: 1.0
+Version: 1.0.0
 
 ---
 
@@ -12,155 +12,146 @@ Version: 1.0
 
 ## 1.1 Purpose
 
-This document defines the complete software requirements for WorkNest Version 1. It serves as the primary reference for design, development, testing, deployment, and future maintenance.
+This Software Requirements Specification (SRS) defines the complete requirements for WorkNest Version 1. It serves as the primary reference for system design, implementation, testing, deployment, maintenance, and future enhancements.
 
 ---
 
 ## 1.2 Project Overview
 
-WorkNest is a modern SaaS project management platform that enables teams to organize work, collaborate efficiently, and manage projects through workspaces, boards, lists, and tasks.
+WorkNest is a modern SaaS-inspired project management platform that enables users to organize work through workspaces, projects, task lists, and tasks.
 
-The application follows a RESTful architecture with a Laravel backend and a React frontend.
+The application follows a modular full-stack architecture with a Laravel REST API backend and a React frontend while emphasizing maintainability, documentation, scalability, and production-oriented development practices.
 
 ---
 
 ## 1.3 Intended Audience
 
+This document is intended for:
+
 - Software Developers
 - Project Maintainers
-- Test Engineers
+- QA/Test Engineers
 - Future Contributors
-- Recruiters reviewing the project portfolio
+- Recruiters and Technical Reviewers
 
 ---
 
 # 2. Project Scope
 
-Version 1 includes:
+## Version 1 Includes
 
 - User Authentication
-- Email Verification
-- User Profile
+- OTP Email Verification
+- Password Reset
+- User Profile Management
 - Workspace Management
-- Member Management
-- Role Management
 - Project Management
-- Board Management
-- List Management
+- Task List Management
 - Task Management
-- Task Assignment
-- Comments
-- Activity Logs
-- Search
+- Drag-and-Drop Task Movement
 - Dashboard
+- Responsive User Interface
+- RESTful API
+- Production Deployment
 
-Future releases may introduce:
+## Planned for Future Versions
 
+- Team Collaboration
+- Workspace Invitations
+- Member Management
+- Role-Based Permissions
+- Search
+- Task Comments
+- Activity Timeline
+- File Attachments
 - Notifications
 - Calendar
-- File Attachments
-- AI Features
 - Time Tracking
-- Billing
+- AI-Assisted Features
+- Third-Party Integrations
 - Public API
-- Mobile Applications
+- Subscription and Billing
+- Native Mobile Application
 
 ---
 
 # 3. Product Perspective
 
-WorkNest is developed as a standalone SaaS application using a modular architecture.
+WorkNest is developed as a standalone full-stack application following a modular architecture.
 
-Major layers include:
+Major system components include:
 
 - React Frontend
 - Laravel REST API
 - PostgreSQL Database
-- Docker-based Development Environment
+- Docker-Based Development Environment
+- Railway Deployment
+- Vercel Deployment
+
+The architecture is designed to support future scalability without significant structural changes.
 
 ---
 
-# 4. User Roles
+# 4. User Model
 
-## Owner
+Version 1 supports a single authenticated user model.
 
-Has full control over the workspace.
+Users can:
 
-Responsibilities include:
+- Register and verify their account.
+- Manage their own profile.
+- Own multiple workspaces.
+- Create and manage projects.
+- Organize tasks within task lists.
 
-- Workspace management
-- Member management
-- Role management
-- Workspace deletion
-
----
-
-## Admin
-
-Can manage workspace resources according to assigned permissions.
-
----
-
-## Member
-
-Can participate in projects and perform daily collaboration activities.
+Future versions will introduce collaborative workspaces with multiple user roles and permissions.
 
 ---
 
 # 5. Functional Requirements
 
-The system shall provide:
-
 ## Authentication
 
 - User Registration
-- Email Verification
+- OTP Email Verification
 - Login
 - Logout
+- Forgot Password
 - Password Reset
+
+---
+
+## User Profile
+
+- View Profile
+- Update Profile
 
 ---
 
 ## Workspace
 
 - Create Workspace
+- View Workspace
 - Update Workspace
 - Delete Workspace
-- Switch Workspace
-
----
-
-## Members
-
-- Invite Members
-- Accept Invitations
-- Remove Members
-- Change Roles
 
 ---
 
 ## Projects
 
 - Create Projects
+- View Projects
 - Update Projects
-- Archive Projects
+- Delete Projects
 
 ---
 
-## Boards
+## Task Lists
 
-- Create Boards
-- Update Boards
-- Archive Boards
-
----
-
-## Lists
-
-- Create Lists
-- Update Lists
-- Delete Lists
-- Reorder Lists
+- Create Task Lists
+- Update Task Lists
+- Delete Task Lists
+- Reorder Task Lists
 
 ---
 
@@ -169,23 +160,29 @@ The system shall provide:
 - Create Tasks
 - Update Tasks
 - Delete Tasks
-- Assign Tasks
-- Due Dates
-- Task Completion
+- Drag-and-Drop Task Movement
+- Priority Management
+- Task Descriptions
 
 ---
 
-## Comments
+## Dashboard
 
-- Add Comments
-- Edit Own Comments
-- Delete Own Comments
+- Workspace Statistics
+- Project Statistics
+- Task Statistics
 
 ---
 
-## Activity Logs
+## API
 
-Record important user and workspace activities.
+- RESTful Endpoints
+- JSON Responses
+- Laravel Sanctum Authentication
+- Request Validation
+- Pagination
+- Standard HTTP Status Codes
+- Consistent API Response Structure
 
 ---
 
@@ -193,30 +190,32 @@ Record important user and workspace activities.
 
 The application shall enforce:
 
-- One owner per workspace.
 - Unique email addresses.
-- Email verification before accessing protected resources.
-- Role-based authorization.
-- One workspace owner at any given time.
-- One task assignee in Version 1.
-- Workspace deletion by owner only.
-- Invitation-based workspace membership.
+- Email verification before login.
+- One owner per workspace.
+- Unique workspace slugs.
+- One project belongs to one workspace.
+- One task list belongs to one project.
+- One task belongs to one task list.
+- Workspace deletion removes dependent resources.
+- Users may access only their own resources.
 
 ---
 
 # 7. Non-Functional Requirements
 
-The application shall emphasize:
+The application emphasizes:
 
 - Performance
 - Security
-- Scalability
 - Reliability
+- Scalability
 - Maintainability
 - Responsive Design
 - Modular Architecture
-- Clean Code
-- Docker-based Deployment
+- RESTful API Design
+- Containerized Development
+- Documentation-Driven Development
 
 ---
 
@@ -224,28 +223,41 @@ The application shall emphasize:
 
 ## Backend
 
-- Laravel
-- PHP
-- PostgreSQL
-- REST API
-- Sanctum
+- Laravel 12
+- PHP 8.2
+- PostgreSQL 17
+- Laravel Sanctum
+- RESTful API
+- Brevo API
 - FrankenPHP
+
+---
 
 ## Frontend
 
-- React
+- React 19
 - Vite
 - React Router
 - Axios
-- Tailwind CSS
+- Tailwind CSS 4
+- React Hook Form
+- Zod
+- dnd-kit
+- Lucide React
+- React Hot Toast
 
-## Development
+---
+
+## Development & Deployment
 
 - Docker
 - Docker Compose
 - Git
 - GitHub
-- WSL Ubuntu
+- Linux (WSL Ubuntu)
+- Railway
+- Vercel
+- Postman
 
 ---
 
@@ -254,7 +266,8 @@ The application shall emphasize:
 - Users have internet access.
 - Email delivery service is available.
 - PostgreSQL is operational.
-- Docker is available in the development environment.
+- Docker is available for local development.
+- Supported browsers are used.
 
 ---
 
@@ -262,35 +275,44 @@ The application shall emphasize:
 
 Version 1 intentionally excludes:
 
-- File Uploads
-- Real-Time Collaboration
-- AI Features
+- Team Collaboration
+- Workspace Invitations
+- Member Management
+- Role-Based Permissions
+- Search
+- Task Comments
+- Activity Timeline
+- File Attachments
 - Notifications
 - Calendar
-- Billing
+- Time Tracking
+- AI-Assisted Features
 - Public API
-- Mobile Applications
+- Subscription and Billing
+- Native Mobile Application
 
 ---
 
 # 11. Success Criteria
 
-Version 1 is considered complete when users can:
+Version 1 is considered successful when users can:
 
-- Register and verify accounts.
+- Register and verify their account.
+- Recover their account through password reset.
+- Manage their profile.
 - Create and manage workspaces.
-- Invite and manage members.
-- Create projects.
-- Organize work using boards and lists.
-- Manage tasks.
-- Track project activities.
-- Use the application successfully across supported devices.
+- Organize projects.
+- Manage task lists.
+- Create, update, move, and delete tasks.
+- Monitor project statistics through the dashboard.
+- Use the application reliably on desktop and mobile devices.
+- Deploy the application using the documented production workflow.
 
 ---
 
-# 12. Document References
+# 12. Supporting Documents
 
-Supporting project documentation:
+The following documents complement this specification:
 
 - 01-project-vision.md
 - 02-business-rules.md

@@ -2,45 +2,127 @@
 
 ## Purpose
 
-This document describes the deployment strategy for WorkNest Version 1, including environment configuration, deployment workflow, and post-deployment verification.
+This document describes the deployment architecture, production environment, deployment workflow, and verification process for **WorkNest Version 1.0.0**.
+
+The goal is to ensure a secure, reliable, and repeatable deployment process while providing a foundation for future infrastructure improvements.
 
 ---
 
-# Deployment Goals
+# Deployment Overview
 
-The production deployment should provide:
+WorkNest follows a separated deployment architecture.
 
-- Reliable application availability
-- Secure configuration
-- Scalable architecture
-- Simple maintenance
-- Easy future upgrades
+The frontend, backend, database, and email service are deployed independently while communicating securely over HTTPS.
+
+This architecture simplifies maintenance, improves scalability, and aligns with modern SaaS deployment practices.
+
+---
+
+# Production Architecture
+
+```text
+                 Users
+                   │
+                   ▼
+        Vercel (React Frontend)
+                   │
+          HTTPS / REST API
+                   │
+                   ▼
+      Railway (Laravel Backend API)
+                   │
+          Laravel Sanctum
+                   │
+                   ▼
+      PostgreSQL Production Database
+                   │
+                   ▼
+          Brevo SMTP Service
+```
+
+---
+
+# Production Services
+
+| Component     | Platform   |
+| ------------- | ---------- |
+| Frontend      | Vercel     |
+| Backend       | Railway    |
+| Database      | PostgreSQL |
+| Email Service | Brevo SMTP |
+
+---
+
+# Production URLs
+
+## Frontend
+
+Platform:
+
+- Vercel
+
+Application URL:
+
+```text
+https://worknest-mu.vercel.app
+```
+
+---
+
+## Backend
+
+Platform:
+
+- Railway
+
+Base API URL:
+
+```text
+https://worknest-production-93c1ff52.up.railway.app/api
+```
 
 ---
 
 # Technology Stack
 
-## Backend
-
-- Laravel
-- FrankenPHP
-- PHP
-- Docker
-
 ## Frontend
 
-- React
+- React 19
 - Vite
-
-## Database
-
-- PostgreSQL
+- Tailwind CSS
 
 ---
 
-# Environment Variables
+## Backend
 
-Production environment variables should include:
+- Laravel 12
+- PHP 8.2
+- Laravel Sanctum
+- FrankenPHP
+
+---
+
+## Database
+
+- PostgreSQL 17
+
+---
+
+## Infrastructure
+
+- Railway
+- Vercel
+- Brevo SMTP
+
+---
+
+# Environment Configuration
+
+Application behavior is controlled using environment variables.
+
+Sensitive configuration values are never committed to the repository.
+
+Typical production configuration includes:
 
 ## Application
 
@@ -48,7 +130,7 @@ Production environment variables should include:
 APP_NAME=WorkNest
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://your-domain.com
+APP_URL=https://worknest-production-93c1ff52.up.railway.app
 ```
 
 ---
@@ -57,11 +139,11 @@ APP_URL=https://your-domain.com
 
 ```env
 DB_CONNECTION=pgsql
-DB_HOST=
+DB_HOST=<production-host>
 DB_PORT=5432
-DB_DATABASE=
-DB_USERNAME=
-DB_PASSWORD=
+DB_DATABASE=<database-name>
+DB_USERNAME=<database-user>
+DB_PASSWORD=<database-password>
 ```
 
 ---
@@ -69,159 +151,225 @@ DB_PASSWORD=
 ## Mail
 
 ```env
-MAIL_MAILER=
-MAIL_HOST=
-MAIL_PORT=
-MAIL_USERNAME=
-MAIL_PASSWORD=
-MAIL_ENCRYPTION=
-MAIL_FROM_ADDRESS=
-MAIL_FROM_NAME=
+MAIL_MAILER=brevo
+MAIL_FROM_NAME=WorkNest
+MAIL_FROM_ADDRESS=<verified-email>
+
+BREVO_KEY=<brevo-api-key>
 ```
-
----
-
-# Deployment Checklist
-
-## Before Deployment
-
-- Update dependencies
-- Verify environment variables
-- Run automated tests (when available)
-- Verify database migrations
-- Review application logs
-- Ensure production configuration is ready
-
----
-
-## Database
-
-Execute:
-
-- Database migration
-- Database seeding (if required)
-
-Verify:
-
-- Tables
-- Foreign keys
-- Indexes
-
----
-
-## Backend
-
-Deploy Laravel application.
-
-Verify:
-
-- Application starts successfully
-- API routes respond correctly
-- Authentication works
-- File permissions are correct
 
 ---
 
 ## Frontend
 
-Build React application.
+```env
+VITE_API_URL=https://worknest-production-93c1ff52.up.railway.app/api
+```
 
-Verify:
+---
 
-- Assets load correctly
-- API communication works
-- Routing functions correctly
+# Deployment Strategy
+
+Version 1 uses independent deployment targets for the frontend and backend.
+
+Advantages include:
+
+- Independent deployments
+- Faster frontend updates
+- Backend scalability
+- Easier maintenance
+- Simplified production debugging
+- Cloud-native deployment
+
+---
+
+# Deployment Workflow
+
+The deployment process for WorkNest Version 1 follows a structured workflow to ensure consistency between development and production.
+
+Typical release workflow:
+
+1. Commit and push the latest source code to GitHub.
+2. Deploy the Laravel backend to Railway.
+3. Configure production environment variables.
+4. Run database migrations.
+5. Verify backend health and API endpoints.
+6. Deploy the React frontend to Vercel.
+7. Configure frontend environment variables.
+8. Verify frontend and backend communication.
+9. Test critical user workflows.
+10. Publish the release.
+
+---
+
+# Backend Deployment
+
+The Laravel backend is deployed on Railway.
+
+Deployment tasks include:
+
+- Configure application environment variables
+- Generate the application key
+- Configure PostgreSQL
+- Configure Brevo SMTP
+- Run database migrations
+- Verify API availability
+
+Backend verification:
+
+- Health endpoint responds successfully
+- Authentication endpoints function correctly
+- Database connectivity is successful
+- Email delivery is operational
+
+---
+
+# Frontend Deployment
+
+The React application is deployed on Vercel.
+
+Deployment tasks include:
+
+- Configure frontend environment variables
+- Build the production bundle
+- Deploy static assets
+- Verify API connectivity
+- Verify client-side routing
+
+Frontend verification:
+
+- Application loads successfully
+- Authentication workflow functions correctly
+- API requests reach the backend
+- Protected routes behave correctly
+- Page refresh works correctly on deployed routes
+
+---
+
+# Production Verification
+
+The following functionality should be verified after each deployment:
+
+## Authentication
+
+- User registration
+- Email verification
+- Login
+- Logout
+- Forgot password
+- Password reset
+
+---
+
+## Application
+
+- Dashboard
+- Profile
+- Workspace CRUD
+- Project CRUD
+- Task List CRUD
+- Task CRUD
+- Drag-and-drop task movement
+
+---
+
+## Infrastructure
+
+- Database connectivity
+- API responses
+- SMTP email delivery
+- Environment variables
+- Health endpoint
 
 ---
 
 # Security Checklist
 
-Before production release:
+Before each production release, verify:
 
-- Disable debug mode
-- Use HTTPS
-- Secure environment variables
-- Rotate application keys if necessary
-- Enable rate limiting
-- Verify authentication and authorization
-- Restrict server access where appropriate
+- Debug mode is disabled
+- Environment variables are configured securely
+- HTTPS is enabled
+- Laravel Sanctum authentication is functioning
+- Authorization policies are enforced
+- Passwords are securely hashed
+- Sensitive credentials are not committed to the repository
 
 ---
 
-# Performance Checklist
+# Performance Considerations
+
+For production deployments:
 
 - Optimize Composer autoload
 - Cache configuration
-- Cache routes
-- Cache views
-- Optimize frontend assets
+- Cache routes where appropriate
+- Optimize frontend production build
+- Minimize unnecessary database queries
+- Use pagination for large datasets
 
 ---
 
-# Backup Strategy
+# Backup & Recovery
 
-Regular backups should include:
+The deployment environment should support:
 
-- PostgreSQL database
-- Uploaded files (future)
-- Environment configuration
+- PostgreSQL database backups
+- Recovery from backup when required
+- Safe database migration practices
 
-Backup restoration should be tested periodically.
+Future versions may include automated backup scheduling.
 
 ---
 
 # Monitoring
 
-Monitor:
+Production monitoring should include:
 
-- Application errors
-- Server health
-- Database health
+- Application availability
 - API response time
-- Storage usage
-
----
-
-# Release Workflow
-
-Each production release should follow:
-
-1. Update source code
-2. Install dependencies
-3. Run database migrations
-4. Build frontend assets
-5. Verify application health
-6. Perform smoke testing
-7. Release to users
+- Database health
+- Email delivery status
+- Server logs
+- Application errors
 
 ---
 
 # Rollback Strategy
 
-If deployment fails:
+If a deployment introduces critical issues:
 
-- Restore previous application version
-- Restore database backup if required
-- Verify service health
-- Investigate deployment logs before redeployment
+1. Restore the previous application version.
+2. Restore the latest database backup if necessary.
+3. Verify service availability.
+4. Investigate logs.
+5. Redeploy after resolving the issue.
 
 ---
 
-# Future Improvements
+# Future Infrastructure Improvements
 
-Future deployment enhancements may include:
+The current deployment architecture provides a strong foundation for future enhancements.
 
-- CI/CD pipeline
-- Automated testing
+Potential improvements include:
+
+- CI/CD pipelines
+- Automated testing before deployment
 - Automated deployment
+- Docker image registry
 - Zero-downtime deployment
-- Blue-Green deployment
-- Container orchestration
-- Cloud infrastructure
-- Monitoring dashboards
+- AWS infrastructure
+- Kubernetes orchestration
+- Load balancing
+- CDN integration
+- Centralized monitoring and logging
 
 ---
 
-# Version
+# Deployment Summary
 
-This deployment strategy applies to **WorkNest Version 1** and may evolve in future releases.
+WorkNest Version 1 uses a modern cloud deployment architecture with separate frontend and backend services.
+
+The application is developed locally using Docker, FrankenPHP, and PostgreSQL, then deployed to Railway and Vercel for production. Email functionality is handled through Brevo SMTP.
+
+This deployment strategy demonstrates production-oriented engineering practices while keeping the architecture flexible for future scaling, automation, and cloud-native infrastructure.
